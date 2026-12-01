@@ -21,7 +21,7 @@ export interface TeamMember {
         /** CSS object-position, for when the 4:5 frame needs a nudge. */
         position?: string;
     };
-    /** A short third-person biography (about 80–100 words) from the member's own CV. */
+    /** A short third-person biography: three or four sentences, about 50–75 words. */
     bio: string;
     /** Only links that have been provided or verified. */
     links?: TeamMemberLink[];
@@ -40,7 +40,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
             height: 1000,
             alt: "Portrait of Andrew Kuo",
         },
-        bio: "At Datalab, Andrew works on vision-language model training, including multimodal-aware sequence packing, and on OCR for low-resource languages. He was previously an LLM research assistant at NYCU’s Institute of Education, building an agentic LLM system and an LLM-as-a-judge evaluation pipeline, and a research intern on the TAIDE project, benchmarking decoding strategies across LLM families. He is first author of an AAAI 2024 student abstract on evaluating LLM explanations and a paper at the IJCAI 2023 Symposium on Advances and Open Problems in Large Language Models. He is also studying computer science at NYCU.",
+        bio: "Andrew is interested in what it takes to train language models efficiently, and in checking whether their reasoning holds up. At Datalab, he trains vision-language models, working on multimodal sequence packing and OCR for low-resource languages. His published work looks at how LLMs handle formal reasoning and how faithful their explanations really are. A computer science undergraduate at NYCU, he gives talks at COSCUP, MOPCON, and SITCON on topics like sub-2-bit models.",
         links: [
             {
                 label: "LinkedIn",
@@ -59,7 +59,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
             height: 1000,
             alt: "Portrait of Wayne Lee",
         },
-        bio: "Wayne’s background is in high-performance computing education and infrastructure. In spring 2026 he was the primary in-person instructor for NYCU’s undergraduate Introduction to High-Performance Computing course, lecturing on computer architecture, parallel programming, performance tuning, and GPU programming with CUDA. As a software engineer at NYCU, he developed experimental education platforms in Go to support academic research. In 2024 he founded the NYCU Software Development Club, serving as its first president and as infrastructure team chair and HPC team host through 2026, and taught its GPU programming training program.",
+        bio: "Wayne works on systems and research infrastructure, with an eye toward making high-performance computing usable by more people. He has taught high-performance computing to NYCU undergraduates, down to GPU programming in CUDA, and built Go-based platforms for research and teaching at the university. In 2024 he founded the NYCU Software Development Club, where he led the infrastructure and HPC teams and taught its GPU programming course.",
         links: [
             {
                 label: "LinkedIn",
@@ -71,14 +71,14 @@ export const TEAM_MEMBERS: TeamMember[] = [
         id: "harry-chang",
         name: "Harry Chang",
         role: "Pilot Member",
-        affiliation: "NTU Computer Science and Information Engineering (CSIE)",
+        affiliation: "CSIE, National Taiwan University",
         portrait: {
             src: "/images/team/harry-chang.webp",
             width: 800,
             height: 1000,
             alt: "Portrait of Harry Chang",
         },
-        bio: "Harry’s research focuses on LLM safety and its relationship to interpretability, along with retrieval-augmented generation and adversarial training. Since 2023 he has been a researcher in the LLM Safety & Applications lab advised by Prof. Tzong-Han Tsai at National Central University, and since 2025 an AI research intern at CyCraft Technology, where he studies the divergence between model safety and interpretability. He is first author of FORTRESS, a tuning-free retrieval ensemble for LLM safety, in TMLR, and of the PATCH dataset for Traditional Chinese safety classifiers at ISCSLP 2026, an earlier version of which appeared at the EACL 2026 Student Research Workshop.",
+        bio: "Why do a model’s safety behavior and its internal representations disagree? Harry’s research on LLM safety and jailbreak robustness returns to that question. He is first author of FORTRESS, a tuning-free retrieval ensemble for LLM safety in TMLR, and of PATCH, a dataset for lightweight Traditional Chinese safety classifiers. He researches with Prof. Tzong-Han Tsai’s lab at National Central University, interns at CyCraft Technology, and teaches jailbreak and defense labs at AIS3 and SITCON Camp.",
         links: [
             {
                 label: "LinkedIn",
