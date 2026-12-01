@@ -28,7 +28,11 @@ const { portrait } = member;
             <h2>{member.name}</h2>
             {member.role && <p class="team-member-role">{member.role}</p>}
         </header>
-        <p class="team-member-affiliation">{member.affiliation}</p>
+        {
+            member.affiliation && (
+                <p class="team-member-affiliation">{member.affiliation}</p>
+            )
+        }
         <p class="team-member-bio">{member.bio}</p>
         {
             member.links && member.links.length > 0 && (

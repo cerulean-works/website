@@ -11,8 +11,8 @@ export interface TeamMember {
     name: string;
     /** Organizational role at Cerulean; omit when none has been assigned. */
     role?: string;
-    /** Professional or academic affiliation, kept separate from the role. */
-    affiliation: string;
+    /** Current professional affiliation, kept separate from the role; omit when none. */
+    affiliation?: string;
     portrait: {
         src: string;
         width: number;
@@ -41,7 +41,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
             alt: "Portrait of Andrew Kuo",
         },
         bio:
-            "Andrew is interested in what it takes to train language models efficiently, and in checking whether their reasoning holds up. At Datalab, he trains vision-language models, working on multimodal sequence packing and OCR for low-resource languages. His published work looks at how LLMs handle formal reasoning and how faithful their explanations really are. A computer science undergraduate at National Yang Ming Chiao Tung University in Taiwan, he gives talks at COSCUP, MOPCON, and SITCON on topics like sub-2-bit models.",
+            "Andrew is interested in what it takes to train language models efficiently, and in checking whether their reasoning holds up. At Datalab, he trains vision-language models, working on multimodal sequence packing and OCR for low-resource languages. His published work looks at how LLMs handle formal reasoning and how faithful their explanations really are. He gives talks at COSCUP, MOPCON, and SITCON on topics like sub-2-bit models.",
         links: [
             {
                 label: "LinkedIn",
@@ -53,8 +53,6 @@ export const TEAM_MEMBERS: TeamMember[] = [
         id: "wayne-lee",
         name: "Wayne Lee",
         role: "Co-Founder",
-        affiliation:
-            "B.S. in Computer Science, National Yang Ming Chiao Tung University, Taiwan",
         portrait: {
             src: "/images/team/wayne-lee.webp",
             width: 800,
@@ -74,7 +72,6 @@ export const TEAM_MEMBERS: TeamMember[] = [
         id: "harry-chang",
         name: "Harry Chang",
         role: "Pilot Member",
-        affiliation: "CSIE, National Taiwan University, Taiwan",
         portrait: {
             src: "/images/team/harry-chang.webp",
             width: 800,
