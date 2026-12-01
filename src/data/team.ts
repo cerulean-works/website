@@ -11,8 +11,6 @@ export interface TeamMember {
     name: string;
     /** Organizational role at Cerulean; omit when none has been assigned. */
     role?: string;
-    /** Current professional affiliation, kept separate from the role; omit when none. */
-    affiliation?: string;
     portrait: {
         src: string;
         width: number;
@@ -33,7 +31,6 @@ export const TEAM_MEMBERS: TeamMember[] = [
         id: "andrew-kuo",
         name: "Andrew Kuo",
         role: "Co-Founder",
-        affiliation: "Research Engineer at Datalab",
         portrait: {
             src: "/images/team/andrew-kuo.webp",
             width: 800,
@@ -41,7 +38,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
             alt: "Portrait of Andrew Kuo",
         },
         bio:
-            "Andrew is interested in what it takes to train language models efficiently, and in checking whether their reasoning holds up. At Datalab, he trains vision-language models, working on multimodal sequence packing and OCR for low-resource languages. His published work looks at how LLMs handle formal reasoning and how faithful their explanations really are. He gives talks at COSCUP, MOPCON, and SITCON on topics like sub-2-bit models.",
+            "Andrew is interested in what it takes to train language models efficiently, and in checking whether their reasoning holds up. As a research engineer at Datalab, he trains vision-language models, working on multimodal sequence packing and OCR for low-resource languages. His published work looks at how LLMs handle formal reasoning and how faithful their explanations really are. He gives talks at COSCUP, MOPCON, and SITCON on topics like sub-2-bit models.",
         links: [
             {
                 label: "LinkedIn",
