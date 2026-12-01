@@ -63,12 +63,22 @@ export const TEAM_MEMBERS: TeamMember[] = [
             alt: "Portrait of Wayne Lee",
         },
         bio: [
-            "Wayne is interested in HPC, distributed systems, and computing infrastructure. At National Yang Ming Chiao Tung University (NYCU), he designed and taught the CS elective ",
+            "Wayne is interested in HPC, distributed systems, and computing infrastructure. At ",
+            {
+                text: "NYCU",
+                href: "https://www.nycu.edu.tw/nycu/en/index",
+            },
+            ", he designed and taught the CS elective ",
             {
                 text: "Introduction to High-Performance Computing",
                 href: "https://sdc-nycu.notion.site/114-2-Introduction-to-HPC-29a7dadd80408093806df0a00e9c51b0",
             },
-            " with compute sponsored by NCHC. In 2024, he founded the NYCU Software Development Club (SDC). Through the club, he led core sessions for ",
+            " with compute sponsored by ",
+            {
+                text: "NCHC",
+                href: "https://www.nchc.org.tw/",
+            },
+            ". In 2024, he founded the NYCU Software Development Club (SDC). Through the club, he led core sessions for ",
             {
                 text: "AMD × NYCU SDC GPU Programming",
                 href: "https://sdc-nycu.notion.site/113-2-AMD-x-NYCU-SDC-GPU-Programming-1c17dadd80408015885aca986d17d772",
