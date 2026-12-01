@@ -96,9 +96,9 @@ The river-valley picture comes from a recent study<Sidenote title="Understanding
 
 Two patterns stand out in the oscillation metric.
 
-First, in the left figure, the gradient angle of every optimizer moves to slightly above 0 during the decay phase, most clearly for Muon.
+First, in the top figure, the gradient angle of every optimizer moves to slightly above 0 during the decay phase, most clearly for Muon.
 
-Second, in the right figure, the average angle under the Muon family is most negative in the norm layer. This is counterintuitive: in the Muon setting, the norm layer is updated by AdamW, just as in the pure AdamW run, yet its value is positive under pure AdamW.
+Second, in the bottom figure, the average angle under the Muon family is most negative in the norm layer. This is counterintuitive: in the Muon setting, the norm layer is updated by AdamW, just as in the pure AdamW run, yet its value is positive under pure AdamW.
 
 The ranking of oscillation across optimizers holds on the main model, too.
 
@@ -110,7 +110,7 @@ To understand the relationship between the gradient and the update step, we look
 
 <AlignmentChart />
 
-From the left figure, we observe that all optimizers rotate the update far away from the gradient direction. Moreover, each update is close to the previous one.
+From the figures above, we observe that all optimizers rotate the update far away from the gradient direction. Moreover, each update is close to the previous one.
 
 These metrics show that the optimizers in our experiment perform heavy preconditioning on the gradient. Yet the level of alignment still differs between families.
 
