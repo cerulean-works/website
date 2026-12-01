@@ -54,7 +54,8 @@
 
 .team-member-role {
     margin-top: 6px;
-    font: 400 17px/1.45 var(--font-ui);
+    color: var(--c-muted);
+    font: 500 17px/1.45 var(--font-ui);
 }
 
 .team-member-bio {

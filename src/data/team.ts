@@ -63,17 +63,17 @@ export const TEAM_MEMBERS: TeamMember[] = [
             alt: "Portrait of Wayne Lee",
         },
         bio: [
-            "Wayne focuses on high-performance computing (HPC), distributed systems, and computing infrastructure. In 2024, he founded the NYCU Software Development Club and established National Yang Ming Chiao Tung University’s first HPC team since 2019, competing as NYCU Polaris. He collaborated with the university’s Department of Computer Science computing center to build a GPU cluster that was subsequently adopted for its Parallel Programming course, serving hundreds of students. In Spring 2025, he taught several core sessions of the ",
-            {
-                text: "AMD × NYCU SDC GPU Programming",
-                href: "https://sdc-nycu.notion.site/113-2-AMD-x-NYCU-SDC-GPU-Programming-1c17dadd80408015885aca986d17d772",
-            },
-            " course. In Spring 2026, he designed and served as the primary in-person instructor for the undergraduate ",
+            "Wayne focuses on high-performance computing (HPC), distributed systems, and computing infrastructure. In Spring 2026, he designed the undergraduate ",
             {
                 text: "Introduction to High-Performance Computing",
                 href: "https://sdc-nycu.notion.site/114-2-Introduction-to-HPC-29a7dadd80408093806df0a00e9c51b0",
             },
-            " course under Prof. Meng-Hsun Tsai. He received the university’s Student Outstanding Contribution Award in 2026.",
+            " course at National Yang Ming Chiao Tung University under Prof. Meng-Hsun Tsai and served as its primary in-person instructor, with computing resources provided by the National Center for High-performance Computing (NCHC). He received the university’s Student Outstanding Contribution Award in 2026. In Spring 2025, he taught several core sessions of the ",
+            {
+                text: "AMD × NYCU SDC GPU Programming",
+                href: "https://sdc-nycu.notion.site/113-2-AMD-x-NYCU-SDC-GPU-Programming-1c17dadd80408015885aca986d17d772",
+            },
+            " course. He also collaborated with NYCU CSIT to advance the development of a department-wide GPU cluster, which was subsequently adopted for the university’s Parallel Programming course, serving hundreds of students. In 2024, he founded the NYCU Software Development Club and established the university’s first HPC team since 2019, competing as NYCU Polaris.",
         ],
         links: [
             {
