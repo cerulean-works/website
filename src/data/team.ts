@@ -40,7 +40,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
             height: 1000,
             alt: "Portrait of Wayne Lee",
         },
-        bio: "Wayne’s background is in high-performance computing education and infrastructure. In spring 2026 he was the primary in-person instructor for NYCU’s undergraduate Introduction to High-Performance Computing course, which he also helped design, after leading earlier hands-on training in Linux, cluster networking, and infrastructure automation. He also developed experimental education platforms for academic research at NYCU. In 2024 he founded the NYCU Software Development Club, serving as its first president and later as infrastructure chair, HPC host, and GPU programming lecturer.",
+        bio: "Wayne’s background is in high-performance computing education and infrastructure. In spring 2026 he was the primary in-person instructor for NYCU’s undergraduate Introduction to High-Performance Computing course, lecturing on computer architecture, parallel programming, performance tuning, and GPU programming with CUDA. As a software engineer at NYCU, he developed experimental education platforms in Go to support academic research. In 2024 he founded the NYCU Software Development Club, serving as its first president and as infrastructure team chair and HPC team host through 2026, and taught its GPU programming training program.",
         links: [
             {
                 label: "LinkedIn",
