@@ -5,6 +5,12 @@ export interface TeamMemberLink {
     ariaLabel?: string;
 }
 
+/** An inline link inside a biography. */
+export interface TeamBioLink {
+    text: string;
+    href: string;
+}
+
 export interface TeamMember {
     /** Stable identifier, also used as the profile's anchor. */
     id: string;
@@ -19,8 +25,8 @@ export interface TeamMember {
         /** CSS object-position, for when the 4:5 frame needs a nudge. */
         position?: string;
     };
-    /** A short third-person biography: three or four sentences, about 50–75 words. */
-    bio: string;
+    /** A short third-person biography; mix in links as { text, href } parts. */
+    bio: string | (string | TeamBioLink)[];
     /** Only links that have been provided or verified. */
     links?: TeamMemberLink[];
 }
@@ -56,7 +62,14 @@ export const TEAM_MEMBERS: TeamMember[] = [
             height: 1000,
             alt: "Portrait of Wayne Lee",
         },
-        bio: "Wayne focuses on high-performance computing, computing infrastructure, and HPC education. At National Yang Ming Chiao Tung University, he helped design and served as the primary instructor for the undergraduate Introduction to High-Performance Computing course, covering computer architecture, parallel programming, high-speed networking, performance optimization, and CUDA programming, and designed and delivered hands-on HPC training. In 2024, he established the university’s first HPC team since 2019, which competed under the name NYCU Polaris. He also founded the NYCU Software Development Club, where he led its infrastructure and HPC teams and taught GPU programming.",
+        bio: [
+            "Wayne focuses on high-performance computing, computing infrastructure, and HPC education. At National Yang Ming Chiao Tung University, he helped design and served as the primary instructor for the undergraduate Introduction to High-Performance Computing course, covering computer architecture, parallel programming, high-speed networking, performance optimization, and CUDA programming. He also designed and delivered hands-on HPC training. In 2024, he founded the ",
+            {
+                text: "NYCU Software Development Club",
+                href: "https://sdc-nycu.notion.site/welcome?source=copy_link",
+            },
+            " and established the university’s first HPC team since 2019, which competed under the name NYCU Polaris. Through the club, he taught GPU programming and helped grow a student community around HPC and computing infrastructure.",
+        ],
         links: [
             {
                 label: "LinkedIn",
