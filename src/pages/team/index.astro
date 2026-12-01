@@ -16,20 +16,14 @@ const description =
     <main id="main-content" class="team-main container">
         <header class="team-intro">
             <h1>Our team</h1>
-            <p>
-                Cerulean is a lab for breaking down barriers to safe, open AI
-                research.
-            </p>
         </header>
         <div class="team-directory">
-            {
-                TEAM_MEMBERS.map((member, index) => (
-                    <TeamMember
-                        member={member}
-                        loading={index < 3 ? "eager" : "lazy"}
-                    />
-                ))
-            }
+            {TEAM_MEMBERS.map((member, index) => (
+                <TeamMember
+                    member={member}
+                    loading={index < 3 ? "eager" : "lazy"}
+                />
+            ))}
         </div>
     </main>
 </BaseLayout>

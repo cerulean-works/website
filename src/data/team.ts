@@ -37,12 +37,12 @@ export const TEAM_MEMBERS: TeamMember[] = [
             height: 1000,
             alt: "Portrait of Andrew Kuo",
         },
-        bio:
-            "Andrew is interested in what it takes to train language models efficiently, and in checking whether their reasoning holds up. As a research engineer at Datalab, he trains vision-language models, working on multimodal sequence packing and OCR for low-resource languages. His published work looks at how LLMs handle formal reasoning and how faithful their explanations really are. He gives talks at COSCUP, MOPCON, and SITCON on topics like sub-2-bit models.",
+        bio: "Andrew is interested in building efficient, open language models. Currently a research engineer at Datalab, his work focuses on vision-language models. His research journey began in high school, with papers on language models’ reasoning and explainability, alongside representing Taiwan at the inaugural International Olympiad in Artificial Intelligence. After enrolling in computer science at National Yang Ming Chiao Tung University, Andrew took leave to join Datalab. Beyond research, Andrew founded CommonGround, a discussion platform aimed at bridging the divides deepened by traditional social media. He also actively participates in Taiwan’s open source communities, including COSCUP and SITCON, as a speaker and contributor.",
         links: [
             {
-                label: "LinkedIn",
-                href: "https://www.linkedin.com/in/mtkuo/",
+                label: "Website",
+                href: "https://kuo.is",
+                ariaLabel: "Andrew's website",
             },
         ],
     },
@@ -56,8 +56,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
             height: 1000,
             alt: "Portrait of Wayne Lee",
         },
-        bio:
-            "Wayne focuses on high-performance computing, computing infrastructure, and HPC education. At National Yang Ming Chiao Tung University, he helped design and served as the primary instructor for the undergraduate Introduction to High-Performance Computing course, covering computer architecture, parallel programming, high-speed networking, performance optimization, and CUDA programming. He also designed and delivered hands-on HPC training in 2025. He founded the NYCU Software Development Club, where he led its infrastructure and HPC teams and taught GPU programming.",
+        bio: "Wayne focuses on high-performance computing, computing infrastructure, and HPC education. At National Yang Ming Chiao Tung University, he helped design and served as the primary instructor for the undergraduate Introduction to High-Performance Computing course, covering computer architecture, parallel programming, high-speed networking, performance optimization, and CUDA programming. He also designed and delivered hands-on HPC training in 2025. He founded the NYCU Software Development Club, where he led its infrastructure and HPC teams and taught GPU programming.",
         links: [
             {
                 label: "LinkedIn",
@@ -68,15 +67,14 @@ export const TEAM_MEMBERS: TeamMember[] = [
     {
         id: "harry-chang",
         name: "Harry Chang",
-        role: "Pilot Member",
+        role: "Co-Founder",
         portrait: {
             src: "/images/team/harry-chang.webp",
             width: 800,
             height: 1000,
             alt: "Portrait of Harry Chang",
         },
-        bio:
-            "Harry works on LLM safety and how pretraining shapes it, mostly by finding where models break, and why. At Cerulean, his work spans data, evaluation, and design. He first-authored CASTOR, a 150-model twin study of jailbreak vulnerability across pretraining runs; FORTRESS (TMLR), a training-free safety system; and PATCH (ISCSLP), a Traditional Chinese safety dataset. Outside Cerulean, he researches interpretability and agent safety at CyCraft Technology and taught at AIS3 and SITCON Camp.",
+        bio: "Harry works on LLM safety and how pretraining shapes it, mostly by finding where models break, and why. At Cerulean, his work spans data, evaluation, and design. He first-authored CASTOR, a 150-model twin study of jailbreak vulnerability across pretraining runs; FORTRESS (TMLR), a training-free safety system; and PATCH (ISCSLP), a Traditional Chinese safety dataset. Outside Cerulean, he researches interpretability and agent safety at CyCraft Technology and taught at AIS3 and SITCON Camp.",
         links: [
             {
                 label: "LinkedIn",
@@ -85,7 +83,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
             {
                 label: "Website",
                 href: "https://www.harrychang.me",
-                ariaLabel: "Harry Chang’s website",
+                ariaLabel: "Harry’s website",
             },
         ],
     },
