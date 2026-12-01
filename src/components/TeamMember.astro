@@ -28,9 +28,6 @@ const { portrait } = member;
         {member.role && <p class="team-member-role">{member.role}</p>}
     </header>
     <p class="team-member-affiliation">{member.affiliation}</p>
-    <ul class="team-member-achievements">
-        {member.achievements.map((achievement) => <li>{achievement}</li>)}
-    </ul>
     {
         member.links && member.links.length > 0 && (
             <ul class="team-member-links">
@@ -40,6 +37,7 @@ const { portrait } = member;
                             href={link.href}
                             target="_blank"
                             rel="noopener noreferrer"
+                            aria-label={`${member.name} on ${link.label}`}
                         >
                             {link.label}
                             <ArrowUpRight
@@ -55,4 +53,7 @@ const { portrait } = member;
             </ul>
         )
     }
+    <ul class="team-member-achievements">
+        {member.achievements.map((achievement) => <li>{achievement}</li>)}
+    </ul>
 </article>

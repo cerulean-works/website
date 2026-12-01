@@ -42,6 +42,12 @@ export const TEAM_MEMBERS: TeamMember[] = [
             "Honorable mention at NCHC HiPAC.",
             "Founded NYCU Software Development Club (SDC) and runs its HPC infrastructure.",
         ],
+        links: [
+            {
+                label: "LinkedIn",
+                href: "https://www.linkedin.com/in/kuan-wei-lee-99b53a217/",
+            },
+        ],
     },
     {
         id: "andrew-kuo",
@@ -59,6 +65,12 @@ export const TEAM_MEMBERS: TeamMember[] = [
             "Taiwan representative at the International Olympiad in Artificial Intelligence (IOAI).",
             "Youngest TAIDE intern.",
         ],
+        links: [
+            {
+                label: "LinkedIn",
+                href: "https://www.linkedin.com/in/mtkuo/",
+            },
+        ],
     },
     {
         id: "harry-chang",
@@ -74,6 +86,12 @@ export const TEAM_MEMBERS: TeamMember[] = [
             "First-author research at TMLR and EACL SRW.",
             "Youngest CyCraft intern.",
             "Ranked first in NTU’s special admissions.",
+        ],
+        links: [
+            {
+                label: "LinkedIn",
+                href: "https://www.linkedin.com/in/chi-wei-chang-928408375/",
+            },
         ],
     },
 ];
