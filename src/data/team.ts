@@ -63,12 +63,17 @@ export const TEAM_MEMBERS: TeamMember[] = [
             alt: "Portrait of Wayne Lee",
         },
         bio: [
-            "Wayne focuses on high-performance computing, computing infrastructure, and HPC education. At National Yang Ming Chiao Tung University, he helped design and served as the primary instructor for the undergraduate Introduction to High-Performance Computing course, covering computer architecture, parallel programming, high-speed networking, performance optimization, and CUDA programming. He also designed and delivered hands-on HPC training. In 2024, he founded the ",
+            "Wayne focuses on high-performance computing (HPC) and computing infrastructure. In 2024, he founded the NYCU Software Development Club and established National Yang Ming Chiao Tung University’s first HPC team since 2019, which competed as NYCU Polaris. His teaching experience includes leading several core sessions of the ",
             {
-                text: "NYCU Software Development Club",
-                href: "https://sdc-nycu.notion.site/welcome?source=copy_link",
+                text: "AMD × NYCU SDC GPU Programming",
+                href: "https://sdc-nycu.notion.site/113-2-AMD-x-NYCU-SDC-GPU-Programming-1c17dadd80408015885aca986d17d772",
             },
-            " and established the university’s first HPC team since 2019, which competed under the name NYCU Polaris. Through the club, he taught GPU programming and helped grow a student community around HPC and computing infrastructure.",
+            " course. In 2026, he helped design the university’s undergraduate ",
+            {
+                text: "Introduction to High-Performance Computing",
+                href: "https://sdc-nycu.notion.site/114-2-Introduction-to-HPC-29a7dadd80408093806df0a00e9c51b0",
+            },
+            " course and served as its primary in-person instructor.",
         ],
         links: [
             {
