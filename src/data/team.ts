@@ -40,7 +40,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
             height: 1000,
             alt: "Portrait of Andrew Kuo",
         },
-        bio: "Andrew is interested in what it takes to train language models efficiently, and in checking whether their reasoning holds up. At Datalab, he trains vision-language models, working on multimodal sequence packing and OCR for low-resource languages. His published work looks at how LLMs handle formal reasoning and how faithful their explanations really are. A computer science undergraduate at NYCU, he gives talks at COSCUP, MOPCON, and SITCON on topics like sub-2-bit models.",
+        bio: "Andrew is interested in what it takes to train language models efficiently, and in checking whether their reasoning holds up. At Datalab, he trains vision-language models, working on multimodal sequence packing and OCR for low-resource languages. His published work looks at how LLMs handle formal reasoning and how faithful their explanations really are. A computer science undergraduate at National Yang Ming Chiao Tung University, he gives talks at COSCUP, MOPCON, and SITCON on topics like sub-2-bit models.",
         links: [
             {
                 label: "LinkedIn",
@@ -52,14 +52,14 @@ export const TEAM_MEMBERS: TeamMember[] = [
         id: "wayne-lee",
         name: "Wayne Lee",
         role: "Co-Founder",
-        affiliation: "B.S. in Computer Science, NYCU",
+        affiliation: "B.S. in Computer Science, National Yang Ming Chiao Tung University",
         portrait: {
             src: "/images/team/wayne-lee.webp",
             width: 800,
             height: 1000,
             alt: "Portrait of Wayne Lee",
         },
-        bio: "Wayne focuses on high-performance computing, computing infrastructure, and HPC education. At NYCU, he helped design and served as the primary instructor for the undergraduate Introduction to High-Performance Computing course, covering computer architecture, parallel programming, high-speed networking, performance optimization, and CUDA programming. He also designed and delivered hands-on HPC training in 2025. He founded the NYCU Software Development Club, where he led its infrastructure and HPC teams and taught GPU programming.",
+        bio: "Wayne focuses on high-performance computing, computing infrastructure, and HPC education. At National Yang Ming Chiao Tung University, he helped design and served as the primary instructor for the undergraduate Introduction to High-Performance Computing course, covering computer architecture, parallel programming, high-speed networking, performance optimization, and CUDA programming. He also designed and delivered hands-on HPC training in 2025. He founded the NYCU Software Development Club, where he led its infrastructure and HPC teams and taught GPU programming.",
         links: [
             {
                 label: "LinkedIn",
