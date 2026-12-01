@@ -40,7 +40,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
             height: 1000,
             alt: "Portrait of Andrew Kuo",
         },
-        bio: "Andrew is interested in what it takes to train language models efficiently, and in checking whether their reasoning holds up. At Datalab, he trains vision-language models, working on multimodal sequence packing and OCR for low-resource languages. His published work looks at how LLMs handle formal reasoning and how faithful their explanations really are. A computer science undergraduate at National Yang Ming Chiao Tung University, he gives talks at COSCUP, MOPCON, and SITCON on topics like sub-2-bit models.",
+        bio:
+            "Andrew is interested in what it takes to train language models efficiently, and in checking whether their reasoning holds up. At Datalab, he trains vision-language models, working on multimodal sequence packing and OCR for low-resource languages. His published work looks at how LLMs handle formal reasoning and how faithful their explanations really are. A computer science undergraduate at National Yang Ming Chiao Tung University in Taiwan, he gives talks at COSCUP, MOPCON, and SITCON on topics like sub-2-bit models.",
         links: [
             {
                 label: "LinkedIn",
@@ -52,14 +53,16 @@ export const TEAM_MEMBERS: TeamMember[] = [
         id: "wayne-lee",
         name: "Wayne Lee",
         role: "Co-Founder",
-        affiliation: "B.S. in Computer Science, National Yang Ming Chiao Tung University",
+        affiliation:
+            "B.S. in Computer Science, National Yang Ming Chiao Tung University, Taiwan",
         portrait: {
             src: "/images/team/wayne-lee.webp",
             width: 800,
             height: 1000,
             alt: "Portrait of Wayne Lee",
         },
-        bio: "Wayne focuses on high-performance computing, computing infrastructure, and HPC education. At National Yang Ming Chiao Tung University, he helped design and served as the primary instructor for the undergraduate Introduction to High-Performance Computing course, covering computer architecture, parallel programming, high-speed networking, performance optimization, and CUDA programming. He also designed and delivered hands-on HPC training in 2025. He founded the NYCU Software Development Club, where he led its infrastructure and HPC teams and taught GPU programming.",
+        bio:
+            "Wayne focuses on high-performance computing, computing infrastructure, and HPC education. At National Yang Ming Chiao Tung University, he helped design and served as the primary instructor for the undergraduate Introduction to High-Performance Computing course, covering computer architecture, parallel programming, high-speed networking, performance optimization, and CUDA programming. He also designed and delivered hands-on HPC training in 2025. He founded the NYCU Software Development Club, where he led its infrastructure and HPC teams and taught GPU programming.",
         links: [
             {
                 label: "LinkedIn",
@@ -71,14 +74,15 @@ export const TEAM_MEMBERS: TeamMember[] = [
         id: "harry-chang",
         name: "Harry Chang",
         role: "Pilot Member",
-        affiliation: "CSIE, National Taiwan University",
+        affiliation: "CSIE, National Taiwan University, Taiwan",
         portrait: {
             src: "/images/team/harry-chang.webp",
             width: 800,
             height: 1000,
             alt: "Portrait of Harry Chang",
         },
-        bio: "Why do a model’s safety behavior and its internal representations disagree? Harry’s research on LLM safety and jailbreak robustness returns to that question. He is first author of FORTRESS, a tuning-free retrieval ensemble for LLM safety in TMLR, and of PATCH, a dataset for lightweight Traditional Chinese safety classifiers. He researches with Prof. Tzong-Han Tsai’s lab at National Central University, interns at CyCraft Technology, and teaches jailbreak and defense labs at AIS3 and SITCON Camp.",
+        bio:
+            "Why do a model’s safety behavior and its internal representations disagree? Harry’s research on LLM safety and jailbreak robustness returns to that question. He is first author of FORTRESS, a tuning-free retrieval ensemble for LLM safety in TMLR, and of PATCH, a dataset for lightweight Traditional Chinese safety classifiers. He researches with Prof. Tzong-Han Tsai’s lab at National Central University, interns at CyCraft Technology, and teaches jailbreak and defense labs at AIS3 and SITCON Camp.",
         links: [
             {
                 label: "LinkedIn",
