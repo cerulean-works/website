@@ -63,7 +63,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
             alt: "Portrait of Wayne Lee",
         },
         bio: [
-            "Wayne is interested in HPC, distributed systems, and computing infrastructure. At ",
+            "Wayne focuses on HPC, distributed systems, and computing infrastructure. At ",
             {
                 text: "NYCU",
                 href: "https://www.nycu.edu.tw/nycu/en/index",
