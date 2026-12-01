@@ -83,7 +83,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
                 text: "AMD × NYCU SDC GPU Programming",
                 href: "https://sdc-nycu.notion.site/113-2-AMD-x-NYCU-SDC-GPU-Programming-1c17dadd80408015885aca986d17d772",
             },
-            ", established NYCU’s first HPC team since 2019, and formed NYCU Polaris and NYCU Bistella to compete in HPC competitions. These efforts, along with his broader undergraduate work, were recognized with NYCU’s 2026 Student Outstanding Contribution Award.",
+            ", established NYCU’s first HPC team dedicated to long-term development, and formed NYCU Polaris and NYCU Bistella for HPC competitions. These efforts, along with his broader undergraduate work, were recognized with NYCU’s 2026 Student Outstanding Contribution Award.",
         ],
         links: [
             {
