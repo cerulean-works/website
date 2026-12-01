@@ -63,24 +63,21 @@
     font: 400 17px/1.45 var(--font-ui);
 }
 
-.team-member-achievements,
+.team-member-bio {
+    margin-top: 16px;
+    font: 400 16px/1.6 var(--font-ui);
+}
+
 .team-member-links {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.team-member-achievements {
-    display: grid;
-    gap: 10px;
-    margin-top: 18px;
-    font: 400 16px/1.5 var(--font-ui);
-}
-
 .team-member-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 20px;
+    gap: 0 24px;
     margin-top: 8px;
     font: 400 16px/1.5 var(--font-ui);
 }
