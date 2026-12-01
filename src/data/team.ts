@@ -63,17 +63,17 @@ export const TEAM_MEMBERS: TeamMember[] = [
             alt: "Portrait of Wayne Lee",
         },
         bio: [
-            "Wayne focuses on high-performance computing (HPC), distributed systems, and computing infrastructure. He designed and taught ",
+            "Wayne focuses on high-performance computing (HPC), distributed systems, and computing infrastructure. A recipient of the 2026 Student Outstanding Contribution Award from National Yang Ming Chiao Tung University (NYCU), he has contributed to HPC education, infrastructure development, and community building. He designed and taught ",
             {
                 text: "Introduction to High-Performance Computing",
                 href: "https://sdc-nycu.notion.site/114-2-Introduction-to-HPC-29a7dadd80408093806df0a00e9c51b0",
             },
-            " at National Yang Ming Chiao Tung University (NYCU), with computing support from the National Center for High-performance Computing (NCHC), and taught several core sessions of the ",
+            " at NYCU, with computing support from the National Center for High-performance Computing (NCHC), and led several core sessions of the ",
             {
                 text: "AMD × NYCU SDC GPU Programming",
                 href: "https://sdc-nycu.notion.site/113-2-AMD-x-NYCU-SDC-GPU-Programming-1c17dadd80408015885aca986d17d772",
             },
-            " course. He collaborated with NYCU CSIT to advance the development of a department-wide GPU cluster. In 2024, he founded the NYCU Software Development Club and established NYCU’s first HPC team since 2019, competing as NYCU Polaris. He received NYCU’s Student Outstanding Contribution Award in 2026.",
+            " course. He also collaborated with NYCU CSIT to advance the development of a department-wide GPU cluster. In 2024, he founded the NYCU Software Development Club and established NYCU’s first HPC team since 2019, competing as NYCU Polaris.",
         ],
         links: [
             {
