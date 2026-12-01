@@ -29,9 +29,7 @@ const { portrait } = member;
             {member.role && <p class="team-member-role">{member.role}</p>}
         </header>
         <p class="team-member-affiliation">{member.affiliation}</p>
-        <ul class="team-member-highlights">
-            {member.highlights.map((highlight) => <li>{highlight}</li>)}
-        </ul>
+        <p class="team-member-bio">{member.bio}</p>
         {
             member.links && member.links.length > 0 && (
                 <ul class="team-member-links">

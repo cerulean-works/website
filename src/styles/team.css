@@ -43,7 +43,7 @@
 }
 
 .team-member-body {
-    max-width: 760px;
+    max-width: var(--c-reading-max);
     min-width: 0;
 }
 
@@ -63,20 +63,9 @@
     font: 400 17px/1.45 var(--font-ui);
 }
 
-.team-member-highlights {
-    display: grid;
-    gap: 8px;
-    margin: 16px 0 0;
-    padding-left: 1.25em;
-    font: 400 16px/1.55 var(--font-ui);
-}
-
-.team-member-highlights li {
-    padding-left: 0.25em;
-}
-
-.team-member-highlights li::marker {
-    color: var(--c-muted);
+.team-member-bio {
+    margin-top: 16px;
+    font: 400 16px/1.6 var(--font-ui);
 }
 
 .team-member-links {
