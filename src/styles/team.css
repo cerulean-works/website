@@ -1,0 +1,134 @@
+/* Team directory: flat editorial profiles on the reading canvas, no card shells. */
+.team-main {
+    padding-block: 64px 112px;
+}
+
+.team-intro {
+    max-width: var(--c-reading-max);
+    margin-bottom: 56px;
+}
+
+.team-intro h1 {
+    font: 400 clamp(30px, 3vw, 36px) / 1.16 var(--font-editorial);
+    letter-spacing: -0.02em;
+}
+
+.team-intro p {
+    margin-top: 16px;
+    color: var(--c-muted);
+    font: 400 18px/1.5 var(--font-editorial);
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 40px;
+    row-gap: 72px;
+}
+
+/* Each profile spans shared rows (portrait, name and role, affiliation,
+   achievements, links), so affiliations and lists align even without a role. */
+.team-member {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    align-content: start;
+    min-width: 0;
+}
+
+.team-portrait {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--c-deep);
+}
+
+.team-member-header {
+    margin-top: 24px;
+}
+
+.team-member h2 {
+    font: 400 clamp(26px, 2.3vw, 32px) / 1.15 var(--font-editorial);
+    letter-spacing: -0.02em;
+}
+
+.team-member-role {
+    margin-top: 6px;
+    font: 400 17px/1.45 var(--font-ui);
+}
+
+.team-member-affiliation {
+    margin-top: 14px;
+    color: var(--c-muted);
+    font: 400 17px/1.45 var(--font-ui);
+}
+
+.team-member-achievements,
+.team-member-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.team-member-achievements {
+    align-self: start;
+    margin-top: 24px;
+    border-bottom: 1px solid var(--c-rule);
+    font: 400 16px/1.5 var(--font-ui);
+}
+
+.team-member-achievements li {
+    padding-block: 12px;
+    border-top: 1px solid var(--c-rule);
+}
+
+.team-member-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 16px;
+    font: 400 16px/1.5 var(--font-ui);
+}
+
+.team-member-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    color: var(--c-link);
+}
+
+@media (max-width: 1000px) {
+    .team-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 32px;
+    }
+}
+
+@media (max-width: 640px) {
+    .team-main {
+        padding-block: 48px 80px;
+    }
+
+    .team-intro {
+        margin-bottom: 40px;
+    }
+
+    .team-grid {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 56px;
+    }
+
+    /* A single column needs no shared rows; cap the portrait's height. */
+    .team-member {
+        display: block;
+        max-width: 440px;
+    }
+
+    .team-member h2 {
+        font-size: 28px;
+    }
+}

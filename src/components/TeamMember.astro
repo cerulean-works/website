@@ -1,0 +1,58 @@
+---
+import { ArrowUpRight } from "@lucide/astro";
+import type { TeamMember } from "../data/team";
+
+interface Props {
+    member: TeamMember;
+    /** Portraits in the first screenful load eagerly; later ones lazily. */
+    loading?: "eager" | "lazy";
+}
+
+const { member, loading = "lazy" } = Astro.props;
+const { portrait } = member;
+---
+
+<article class="team-member" id={member.id}>
+    <img
+        class="team-portrait"
+        src={portrait.src}
+        alt={portrait.alt}
+        width={portrait.width}
+        height={portrait.height}
+        loading={loading}
+        decoding="async"
+        style={portrait.position && `object-position: ${portrait.position}`}
+    />
+    <header class="team-member-header">
+        <h2>{member.name}</h2>
+        {member.role && <p class="team-member-role">{member.role}</p>}
+    </header>
+    <p class="team-member-affiliation">{member.affiliation}</p>
+    <ul class="team-member-achievements">
+        {member.achievements.map((achievement) => <li>{achievement}</li>)}
+    </ul>
+    {
+        member.links && member.links.length > 0 && (
+            <ul class="team-member-links">
+                {member.links.map((link) => (
+                    <li>
+                        <a
+                            href={link.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {link.label}
+                            <ArrowUpRight
+                                class="inline-icon"
+                                size="1em"
+                                stroke-width={1.5}
+                                aria-hidden="true"
+                                focusable="false"
+                            />
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        )
+    }
+</article>

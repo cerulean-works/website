@@ -1,0 +1,35 @@
+---
+import TeamMember from "../../components/TeamMember.astro";
+import { TEAM_MEMBERS } from "../../data/team";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/team.css";
+
+const description =
+    "Meet the people behind Cerulean Labs, an independent research lab breaking down barriers to safe, open AI research.";
+---
+
+<BaseLayout
+    title="Team | Cerulean"
+    description={description}
+    bodyClass="team-page"
+>
+    <main id="main-content" class="team-main container">
+        <header class="team-intro">
+            <h1>Our team</h1>
+            <p>
+                Cerulean is a lab for breaking down barriers to safe, open AI
+                research.
+            </p>
+        </header>
+        <div class="team-grid">
+            {
+                TEAM_MEMBERS.map((member, index) => (
+                    <TeamMember
+                        member={member}
+                        loading={index < 3 ? "eager" : "lazy"}
+                    />
+                ))
+            }
+        </div>
+    </main>
+</BaseLayout>
