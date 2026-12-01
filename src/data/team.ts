@@ -78,7 +78,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
                 text: "NCHC",
                 href: "https://www.nchc.org.tw/",
             },
-            ". In 2024, he founded the NYCU Software Development Club (SDC). Through the club, he led core sessions for ",
+            ". In 2024, he founded the NYCU Software Development Club (SDC), which engaged over 300 participants in its first year. Through the club, he led core sessions for ",
             {
                 text: "AMD × NYCU SDC GPU Programming",
                 href: "https://sdc-nycu.notion.site/113-2-AMD-x-NYCU-SDC-GPU-Programming-1c17dadd80408015885aca986d17d772",
