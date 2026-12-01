@@ -56,7 +56,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
             height: 1000,
             alt: "Portrait of Wayne Lee",
         },
-        bio: "Wayne focuses on high-performance computing, computing infrastructure, and HPC education. At National Yang Ming Chiao Tung University, he helped design and served as the primary instructor for the undergraduate Introduction to High-Performance Computing course, covering computer architecture, parallel programming, high-speed networking, performance optimization, and CUDA programming. He also designed and delivered hands-on HPC training in 2025. He founded the NYCU Software Development Club, where he led its infrastructure and HPC teams and taught GPU programming.",
+        bio: "Wayne focuses on high-performance computing, computing infrastructure, and HPC education. At National Yang Ming Chiao Tung University, he helped design and served as the primary instructor for the undergraduate Introduction to High-Performance Computing course, covering computer architecture, parallel programming, high-speed networking, performance optimization, and CUDA programming. He also designed hands-on HPC training and established the university’s first HPC team since 2019, competing as NYCU Polaris. He founded the NYCU Software Development Club, where he led its infrastructure and HPC teams and taught GPU programming.",
         links: [
             {
                 label: "LinkedIn",
