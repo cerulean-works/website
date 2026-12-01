@@ -83,7 +83,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
                 text: "AMD × NYCU SDC GPU Programming",
                 href: "https://sdc-nycu.notion.site/113-2-AMD-x-NYCU-SDC-GPU-Programming-1c17dadd80408015885aca986d17d772",
             },
-            " and started NYCU Polaris, reviving the university’s HPC team for the first time since 2019. He also introduced and co-designed the architecture for a department-wide GPU cluster deployed by CSIT. These efforts were recognized with NYCU’s 2026 Student Outstanding Contribution Award.",
+            " and started NYCU Polaris, reviving the university’s HPC team for the first time since 2019. In recognition of these efforts and his broader contributions throughout his undergraduate years, he received NYCU’s 2026 Student Outstanding Contribution Award.",
         ],
         links: [
             {
