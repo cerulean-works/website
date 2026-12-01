@@ -23,37 +23,39 @@ const { portrait } = member;
         decoding="async"
         style={portrait.position && `object-position: ${portrait.position}`}
     />
-    <header class="team-member-header">
-        <h2>{member.name}</h2>
-        {member.role && <p class="team-member-role">{member.role}</p>}
-    </header>
-    <p class="team-member-affiliation">{member.affiliation}</p>
-    {
-        member.links && member.links.length > 0 && (
-            <ul class="team-member-links">
-                {member.links.map((link) => (
-                    <li>
-                        <a
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`${member.name} on ${link.label}`}
-                        >
-                            {link.label}
-                            <ArrowUpRight
-                                class="inline-icon"
-                                size="1em"
-                                stroke-width={1.5}
-                                aria-hidden="true"
-                                focusable="false"
-                            />
-                        </a>
-                    </li>
-                ))}
-            </ul>
-        )
-    }
-    <ul class="team-member-achievements">
-        {member.achievements.map((achievement) => <li>{achievement}</li>)}
-    </ul>
+    <div class="team-member-body">
+        <header class="team-member-header">
+            <h2>{member.name}</h2>
+            {member.role && <p class="team-member-role">{member.role}</p>}
+        </header>
+        <p class="team-member-affiliation">{member.affiliation}</p>
+        <ul class="team-member-achievements">
+            {member.achievements.map((achievement) => <li>{achievement}</li>)}
+        </ul>
+        {
+            member.links && member.links.length > 0 && (
+                <ul class="team-member-links">
+                    {member.links.map((link) => (
+                        <li>
+                            <a
+                                href={link.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`${member.name} on ${link.label}`}
+                            >
+                                {link.label}
+                                <ArrowUpRight
+                                    class="inline-icon"
+                                    size="1em"
+                                    stroke-width={1.5}
+                                    aria-hidden="true"
+                                    focusable="false"
+                                />
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            )
+        }
+    </div>
 </article>

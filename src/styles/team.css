@@ -1,11 +1,11 @@
-/* Team directory: flat editorial profiles on the reading canvas, no card shells. */
+/* Team directory: one flat editorial row per member, divided by quiet rules. */
 .team-main {
-    padding-block: 64px 40px;
+    padding-block: 64px 112px;
 }
 
 .team-intro {
     max-width: var(--c-reading-max);
-    margin-bottom: 56px;
+    margin-bottom: 48px;
 }
 
 .team-intro h1 {
@@ -19,24 +19,18 @@
     font: 400 18px/1.5 var(--font-editorial);
 }
 
-.team-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 40px;
-}
-
-/* Each profile spans shared rows (portrait, name and role, affiliation,
-   links, achievements), so affiliations and lists align even without a role.
-   The grid has no row gap, which would otherwise open inside the shared rows;
-   each profile's bottom margin separates wrapped rows instead. */
+/* Members always stack; each row holds the portrait and its details. */
 .team-member {
     display: grid;
-    grid-row: span 5;
-    grid-template-rows: subgrid;
-    row-gap: 0;
-    align-content: start;
-    min-width: 0;
-    margin-bottom: 72px;
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+    padding-block: 48px;
+    border-top: 1px solid var(--c-rule);
+}
+
+.team-member:last-child {
+    border-bottom: 1px solid var(--c-rule);
 }
 
 .team-portrait {
@@ -48,12 +42,13 @@
     background: var(--c-deep);
 }
 
-.team-member-header {
-    margin-top: 24px;
+.team-member-body {
+    max-width: 640px;
+    min-width: 0;
 }
 
 .team-member h2 {
-    font: 400 clamp(26px, 2.3vw, 32px) / 1.15 var(--font-editorial);
+    font: 400 28px/1.15 var(--font-editorial);
     letter-spacing: -0.02em;
 }
 
@@ -63,7 +58,7 @@
 }
 
 .team-member-affiliation {
-    margin-top: 14px;
+    margin-top: 10px;
     color: var(--c-muted);
     font: 400 17px/1.45 var(--font-ui);
 }
@@ -76,22 +71,17 @@
 }
 
 .team-member-achievements {
-    align-self: start;
-    margin-top: 16px;
-    border-bottom: 1px solid var(--c-rule);
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
     font: 400 16px/1.5 var(--font-ui);
-}
-
-.team-member-achievements li {
-    padding-block: 12px;
-    border-top: 1px solid var(--c-rule);
 }
 
 .team-member-links {
     display: flex;
     flex-wrap: wrap;
     gap: 0 20px;
-    margin-top: 4px;
+    margin-top: 8px;
     font: 400 16px/1.5 var(--font-ui);
 }
 
@@ -104,34 +94,26 @@
     color: var(--c-link);
 }
 
-@media (max-width: 1000px) {
-    .team-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 32px;
-    }
-}
-
-@media (max-width: 640px) {
+@media (max-width: 600px) {
     .team-main {
-        padding-block: 48px 24px;
+        padding-block: 48px 80px;
     }
 
     .team-intro {
-        margin-bottom: 40px;
+        margin-bottom: 32px;
     }
 
-    .team-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    /* A single column needs no shared rows; cap the portrait's height. */
     .team-member {
-        display: block;
-        max-width: 440px;
-        margin-bottom: 56px;
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 20px;
+        padding-block: 40px;
+    }
+
+    .team-portrait {
+        width: min(100%, 200px);
     }
 
     .team-member h2 {
-        font-size: 28px;
+        font-size: 26px;
     }
 }
