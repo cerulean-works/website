@@ -82,7 +82,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
             alt: "Portrait of Harry Chang",
         },
         bio:
-            "Why do a model’s safety behavior and its internal representations disagree? Harry’s research on LLM safety and jailbreak robustness returns to that question. He is first author of FORTRESS, a tuning-free retrieval ensemble for LLM safety in TMLR, and of PATCH, a dataset for lightweight Traditional Chinese safety classifiers. He researches with Prof. Tzong-Han Tsai’s lab at National Central University, interns at CyCraft Technology, and teaches jailbreak and defense labs at AIS3 and SITCON Camp.",
+            "Harry works on LLM safety and how pretraining shapes it, mostly by finding where models break, and why. At Cerulean, his work spans data, evaluation, and design. He first-authored CASTOR, a 150-model twin study of jailbreak vulnerability across pretraining runs; FORTRESS (TMLR), a training-free safety system; and PATCH (ISCSLP), a Traditional Chinese safety dataset. Outside Cerulean, he researches interpretability and agent safety at CyCraft Technology and taught at AIS3 and SITCON Camp.",
         links: [
             {
                 label: "LinkedIn",
