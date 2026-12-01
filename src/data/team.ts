@@ -39,8 +39,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
         },
         achievements: [
             "Lead instructor of NYCU’s Introduction to High-Performance Computing course.",
-            "Honorable mention at NCHC HiPAC.",
-            "Founded NYCU Software Development Club (SDC) and runs its HPC infrastructure.",
+            "Founded the NYCU Software Development Club (SDC).",
+            "Runs SDC’s high-performance computing infrastructure.",
         ],
         links: [
             {
@@ -62,8 +62,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
         },
         achievements: [
             "First-author research at AAAI SA and IJCAI LLM.",
-            "Taiwan representative at the International Olympiad in Artificial Intelligence (IOAI).",
-            "Youngest TAIDE intern.",
+            "Represented Taiwan at the International Olympiad in Artificial Intelligence (IOAI).",
+            "Youngest intern at TAIDE.",
         ],
         links: [
             {
@@ -83,8 +83,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
             alt: "Portrait of Harry Chang",
         },
         achievements: [
-            "First-author research at TMLR and EACL SRW.",
-            "Youngest CyCraft intern.",
+            "First-author research at TMLR and the EACL Student Research Workshop.",
+            "Youngest intern at CyCraft.",
             "Ranked first in NTU’s special admissions.",
         ],
         links: [
