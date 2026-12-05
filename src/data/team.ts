@@ -45,7 +45,19 @@ export const TEAM_MEMBERS: TeamMember[] = [
             height: 1000,
             alt: "Portrait of Andrew Kuo",
         },
-        bio: "Andrew is interested in building efficient, open language models. Currently a research engineer at Datalab, his work focuses on vision-language models. His research journey began in high school, with papers on language models’ reasoning and explainability, alongside representing Taiwan at the inaugural International Olympiad in Artificial Intelligence. After enrolling in computer science at National Yang Ming Chiao Tung University, Andrew took leave to join Datalab. Beyond research, Andrew founded CommonGround, a discussion platform aimed at bridging the divides deepened by traditional social media. He also actively participates in Taiwan’s open source communities, including COSCUP and SITCON, as a speaker and contributor.",
+        bio: [
+            "Andrew is interested in building efficient, open language models. Currently a research engineer at Datalab, his work focuses on vision-language models. His research journey began in high school, with papers on language models’ reasoning and explainability, alongside representing Taiwan at the inaugural International Olympiad in Artificial Intelligence. After enrolling in computer science at National Yang Ming Chiao Tung University, Andrew took leave to join Datalab. Beyond research, Andrew founded CommonGround, a discussion platform aimed at bridging the divides deepened by traditional social media. He also actively participates in Taiwan’s open source communities, including COSCUP (",
+            {
+                text: "2024",
+                href: "https://pretalx.coscup.org/coscup-2024/speaker/BBF37K/",
+            },
+            ", ",
+            {
+                text: "2025",
+                href: "https://pretalx.coscup.org/coscup-2025/speaker/BBF37K/",
+            },
+            ") and SITCON, as a speaker and contributor.",
+        ],
         links: [
             {
                 label: "Website",
