@@ -12,7 +12,7 @@ Its [Website Adapter](docs/design-system.md#website-adapter) section maps those 
 CSS and describes the homepage sky, header, and footer behavior.
 
 Shared primitives live in `src/styles/design-system.css` (Evening overrides in `theme.css`),
-with page-specific compositions in `home.css` and `blog.css`. `BaseLayout` owns the header,
+with page-specific compositions in `home.css`, `blog.css`, and `team.css`. `BaseLayout` owns the header,
 footer, theme restoration, and navigation. The homepage uses `headerMode="after-hero"`;
 interior pages use the default immediately visible header. Approved photographs live in
 `public/images/blog_thumbnails/` as WebP; the logo lives in `public/images/design/`. Record

@@ -1,0 +1,87 @@
+---
+import { ArrowUpRight } from "@lucide/astro";
+import type { TeamMember } from "../data/team";
+
+interface Props {
+    member: TeamMember;
+    /** Portraits in the first screenful load eagerly; later ones lazily. */
+    loading?: "eager" | "lazy";
+}
+
+const { member, loading = "lazy" } = Astro.props;
+const { portrait } = member;
+const bioParts = typeof member.bio === "string" ? [member.bio] : member.bio;
+---
+
+<article class="team-member" id={member.id}>
+    <img
+        class="team-portrait"
+        src={portrait.src}
+        alt={portrait.alt}
+        width={portrait.width}
+        height={portrait.height}
+        loading={loading}
+        decoding="async"
+        style={portrait.position && `object-position: ${portrait.position}`}
+    />
+    <div class="team-member-body">
+        <header class="team-member-header">
+            <h2>
+                {member.name}
+                {
+                    member.fullName && (
+                        <span class="team-member-full-name">
+                            {` (${member.fullName})`}
+                        </span>
+                    )
+                }
+            </h2>
+            {member.role && <p class="team-member-role">{member.role}</p>}
+        </header>
+        <p class="team-member-bio">
+            {
+                bioParts.map((part) =>
+                    typeof part === "string" ? (
+                        part
+                    ) : (
+                        <a
+                            href={part.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {part.text}
+                        </a>
+                    ),
+                )
+            }
+        </p>
+        {
+            member.links && member.links.length > 0 && (
+                <ul class="team-member-links">
+                    {member.links.map((link) => (
+                        <li>
+                            <a
+                                href={link.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={
+                                    link.ariaLabel ??
+                                    `${member.name} on ${link.label}`
+                                }
+                            >
+                                {link.label}
+                                <ArrowUpRight
+                                    class="inline-icon"
+                                    size="1em"
+                                    stroke-width={1.5}
+                                    aria-hidden="true"
+                                    focusable="false"
+                                />
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            )
+        }
+    </div>
+</article>
