@@ -86,7 +86,12 @@ export const TEAM_MEMBERS: TeamMember[] = [
                 text: "NCHC",
                 href: "https://www.nchc.org.tw/",
             },
-            " (National Center for High-Performance Computing). For these contributions, he received NYCU’s 2026 Student Outstanding Contribution Award. At Cerulean, he works on pretraining LLMs from scratch on Nano4, NCHC’s H200 supercomputer.",
+            " (National Center for High-Performance Computing). For these contributions, he received NYCU’s 2026 Student Outstanding Contribution Award. At Cerulean, he works on pretraining LLMs from scratch on ",
+            {
+                text: "Nano4",
+                href: "https://www.nchc.org.tw/Page?itemid=58&mid=",
+            },
+            ", NCHC’s H200 supercomputer.",
         ],
         links: [
             {
