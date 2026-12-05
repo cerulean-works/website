@@ -31,7 +31,7 @@ const bioParts = typeof member.bio === "string" ? [member.bio] : member.bio;
                 {
                     member.fullName && (
                         <span class="team-member-full-name">
-                            ({member.fullName})
+                            {` (${member.fullName})`}
                         </span>
                     )
                 }
