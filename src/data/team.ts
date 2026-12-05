@@ -66,32 +66,32 @@ export const TEAM_MEMBERS: TeamMember[] = [
             alt: "Portrait of Wayne Lee",
         },
         bio: [
-            "Wayne focuses on HPC, distributed systems, and computing infrastructure. While at ",
+            "Wayne focuses on HPC, distributed systems, and computing infrastructure. At ",
             {
                 text: "NYCU",
                 href: "https://www.nycu.edu.tw/nycu/en/index",
             },
-            " (National Yang Ming Chiao Tung University), he was dedicated to advancing the campus technical ecosystem and cultivating talent. In 2024, he founded NYCU SDC (NYCU Software Development Club), which engaged over 300 participants in its first year. Through the club, he led core sessions for ",
+            ", he founded NYCU SDC in 2024, a club that engaged over 300 participants in its first year. Through it, he led core sessions for ",
             {
                 text: "AMD × NYCU SDC GPU Programming",
                 href: "https://sdc-nycu.notion.site/113-2-AMD-x-NYCU-SDC-GPU-Programming-1c17dadd80408015885aca986d17d772",
             },
-            ", established NYCU’s first HPC team dedicated to long-term development, and formed NYCU Polaris and NYCU Bistella for HPC competitions. Additionally, he served as the primary instructor for the CS elective ",
+            ", established NYCU’s first HPC team dedicated to long-term development, and formed NYCU Polaris and NYCU Bistella for HPC competitions. He also designed and taught the CS elective ",
             {
                 text: "Introduction to High-Performance Computing",
                 href: "https://sdc-nycu.notion.site/114-2-Introduction-to-HPC-29a7dadd80408093806df0a00e9c51b0",
             },
-            ", independently designing the curriculum and bringing in the Taiwania-2 supercomputer for hands-on practice with compute sponsored by ",
+            ", using the Taiwania-2 supercomputer with compute sponsored by ",
             {
                 text: "NCHC",
                 href: "https://www.nchc.org.tw/",
             },
-            " (National Center for High-Performance Computing). For these contributions, he received NYCU’s 2026 Student Outstanding Contribution Award. At Cerulean, he works on pretraining LLMs from scratch on ",
+            ". These efforts earned him NYCU’s 2026 Student Outstanding Contribution Award. At Cerulean, he works on pretraining LLMs from scratch on ",
             {
                 text: "Nano4",
                 href: "https://www.nchc.org.tw/Page?itemid=58&mid=",
             },
-            ", NCHC’s H200 supercomputer.",
+            ", NCHC’s H200 and GB200 supercomputer.",
         ],
         links: [
             {
