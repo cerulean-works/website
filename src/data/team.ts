@@ -66,12 +66,12 @@ export const TEAM_MEMBERS: TeamMember[] = [
             alt: "Portrait of Wayne Lee",
         },
         bio: [
-            "Wayne graduated from CS at ",
+            "Wayne received ",
             {
                 text: "NYCU",
                 href: "https://www.nycu.edu.tw/nycu/en/index",
             },
-            " (National Yang Ming Chiao Tung University) and received NYCU’s 2026 Student Outstanding Contribution Award. He focuses on HPC, distributed systems, and computing infrastructure. While at NYCU, he was dedicated to advancing the campus technical ecosystem and cultivating talent; in 2024, he founded NYCU SDC (NYCU Software Development Club), which engaged over 300 participants in its first year. Through the club, he led core sessions for ",
+            "’s (National Yang Ming Chiao Tung University) 2026 Student Outstanding Contribution Award. He focuses on HPC, distributed systems, and computing infrastructure. While at NYCU, he was dedicated to advancing the campus technical ecosystem and cultivating talent; in 2024, he founded NYCU SDC (NYCU Software Development Club), which engaged over 300 participants in its first year. Through the club, he led core sessions for ",
             {
                 text: "AMD × NYCU SDC GPU Programming",
                 href: "https://sdc-nycu.notion.site/113-2-AMD-x-NYCU-SDC-GPU-Programming-1c17dadd80408015885aca986d17d772",
@@ -86,7 +86,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
                 text: "NCHC",
                 href: "https://www.nchc.org.tw/",
             },
-            " (National Center for High-Performance Computing). Currently, he collaborates with Cerulean Labs and NCHC on pretraining-from-scratch research on Nano4.",
+            " (National Center for High-Performance Computing). At Cerulean, he works on pretraining Nano4 from scratch in collaboration with NCHC.",
         ],
         links: [
             {
