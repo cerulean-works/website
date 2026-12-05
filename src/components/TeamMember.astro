@@ -26,7 +26,16 @@ const bioParts = typeof member.bio === "string" ? [member.bio] : member.bio;
     />
     <div class="team-member-body">
         <header class="team-member-header">
-            <h2>{member.name}</h2>
+            <h2>
+                {member.name}
+                {
+                    member.fullName && (
+                        <span class="team-member-full-name">
+                            ({member.fullName})
+                        </span>
+                    )
+                }
+            </h2>
             {member.role && <p class="team-member-role">{member.role}</p>}
         </header>
         <p class="team-member-bio">

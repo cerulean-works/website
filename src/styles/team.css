@@ -52,6 +52,13 @@
     letter-spacing: -0.02em;
 }
 
+.team-member-full-name {
+    color: var(--c-muted);
+    font-size: 0.64em;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+
 .team-member-role {
     margin-top: 6px;
     color: var(--c-muted);

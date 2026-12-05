@@ -15,6 +15,8 @@ export interface TeamMember {
     /** Stable identifier, also used as the profile's anchor. */
     id: string;
     name: string;
+    /** Full given name, shown after the display name when it differs. */
+    fullName?: string;
     /** Organizational role at Cerulean; omit when none has been assigned. */
     role?: string;
     portrait: {
@@ -55,6 +57,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     {
         id: "wayne-lee",
         name: "Wayne Lee",
+        fullName: "Kuan-Wei Lee",
         role: "Co-Founder",
         portrait: {
             src: "/images/team/wayne-lee.webp",
