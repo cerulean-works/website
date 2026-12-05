@@ -91,7 +91,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
                 text: "Nano4",
                 href: "https://www.nchc.org.tw/Page?itemid=58&mid=",
             },
-            ", NCHC’s supercomputer with H200 and GB200 clusters.",
+            ".",
         ],
         links: [
             {
