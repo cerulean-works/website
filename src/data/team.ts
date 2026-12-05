@@ -71,7 +71,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
                 text: "NYCU",
                 href: "https://www.nycu.edu.tw/nycu/en/index",
             },
-            " (National Yang Ming Chiao Tung University) and received NYCU’s 2026 Student Outstanding Contribution Award. He focuses on HPC (High-Performance Computing), distributed systems, and computing infrastructure. While at NYCU, he was dedicated to advancing the campus technical ecosystem and cultivating talent; in 2024, he founded NYCU SDC (NYCU Software Development Club), which engaged over 300 participants in its first year. Through the club, he led core sessions for ",
+            " (National Yang Ming Chiao Tung University) and received NYCU’s 2026 Student Outstanding Contribution Award. He focuses on HPC, distributed systems, and computing infrastructure. While at NYCU, he was dedicated to advancing the campus technical ecosystem and cultivating talent; in 2024, he founded NYCU SDC (NYCU Software Development Club), which engaged over 300 participants in its first year. Through the club, he led core sessions for ",
             {
                 text: "AMD × NYCU SDC GPU Programming",
                 href: "https://sdc-nycu.notion.site/113-2-AMD-x-NYCU-SDC-GPU-Programming-1c17dadd80408015885aca986d17d772",
