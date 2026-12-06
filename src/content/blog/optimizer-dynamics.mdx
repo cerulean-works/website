@@ -21,6 +21,13 @@ import RankLossScatter from "../../components/optimizer-dynamics/RankLossScatter
 import OscillationChart from "../../components/optimizer-dynamics/OscillationChart.astro";
 import AlignmentChart from "../../components/optimizer-dynamics/AlignmentChart.astro";
 import OvershootChart from "../../components/optimizer-dynamics/OvershootChart.astro";
+import SharpnessBiasChart from "../../components/optimizer-dynamics/SharpnessBiasChart.astro";
+import LrSweepChart from "../../components/optimizer-dynamics/LrSweepChart.astro";
+import ProbeSharpnessChart from "../../components/optimizer-dynamics/ProbeSharpnessChart.astro";
+import PeakContributionChart from "../../components/optimizer-dynamics/PeakContributionChart.astro";
+import TransferChart from "../../components/optimizer-dynamics/TransferChart.astro";
+import VariantChart from "../../components/optimizer-dynamics/VariantChart.astro";
+import ChartRow from "../../components/charts/ChartRow.astro";
 
 Optimizer dynamics can distinguish optimizers, but mostly can't predict the runs within the same optimizer family, with one candidate exception.
 
@@ -66,11 +73,14 @@ The rank follows a similar trend over training in all block types except the emb
 
 SOAP reaches the highest rank in the embedding and attention K, while the Muon family reaches the highest rank in the rest. On average, the rank order is Muon family = SOAP > AdamW > Sophia.
 
-Plotting the final eval loss directly against mean rank shows a clear negative correlation. However, the correlation holds only across optimizer families, not within each cluster, as our experiment that changes the rank directly (in a later section) shows.
+Plotting the final eval loss directly against mean rank shows a clear negative correlation. However, the correlation holds only across optimizer families, not within each cluster, as our experiment that changes the rank directly (in a later section) shows. The same pattern appears on both models.
 
-<RankLossScatter />
+<ChartRow>
+    <RankLossScatter model="proxy" />
+    <RankLossScatter model="main" />
+</ChartRow>
 
-The stable rank ranking and its correlation with final loss hold on the main model as well.
+The stable rank ranking holds on the main model as well.
 
 <WeightRankChart model="main" />
 
@@ -96,9 +106,9 @@ The river-valley picture comes from a recent study<Sidenote title="Understanding
 
 Two patterns stand out in the oscillation metric.
 
-First, in the top figure, the gradient angle of every optimizer moves to slightly above 0 during the decay phase, most clearly for Muon.
+First, in the "Over training" view, the gradient angle of every optimizer moves to slightly above 0 during the decay phase, most clearly for Muon.
 
-Second, in the bottom figure, the average angle under the Muon family is most negative in the norm layer. This is counterintuitive: in the Muon setting, the norm layer is updated by AdamW, just as in the pure AdamW run, yet its value is positive under pure AdamW.
+Second, in the "Per block" view, the average angle under the Muon family is most negative in the norm layer. This is counterintuitive: in the Muon setting, the norm layer is updated by AdamW, just as in the pure AdamW run, yet its value is positive under pure AdamW.
 
 The ranking of oscillation across optimizers holds on the main model, too.
 
@@ -110,7 +120,7 @@ To understand the relationship between the gradient and the update step, we look
 
 <AlignmentChart />
 
-From the figures above, we observe that all optimizers rotate the update far away from the gradient direction. Moreover, each update is close to the previous one.
+From both alignment views above, we observe that all optimizers rotate the update far away from the gradient direction. Moreover, each update is close to the previous one.
 
 These metrics show that the optimizers in our experiment perform heavy preconditioning on the gradient. Yet the level of alignment still differs between families.
 
@@ -146,19 +156,7 @@ The overshoot ranking across optimizers and blocks mostly transfers to the main 
 
 **The rise in sharpness during the decay is a measurement artifact.**
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/fig07_sharpness_bias.png"
-        alt="Left: directional sharpness during training, rising during decay; right: directional sharpness multiplied by the learning rate, with the rise removed"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>
-        Left: directional sharpness during training. The bias grows as 1/LR
-        during the learning rate decay. Right: directional sharpness multiplied
-        by the learning rate, removing the 1/LR scale.
-    </figcaption>
-</figure>
+<SharpnessBiasChart part="decay" />
 
 The sharpness is defined as follows<Sidenote title="MiniCPM: Unveiling the Potential of Small Language Models with Scalable Training Strategies" authors="Hu et al." venue="2024" href="https://arxiv.org/abs/2404.06395" />, as an approximate estimate of the second-order directional derivative (calculated for each batch):
 
@@ -234,21 +232,9 @@ $$
 
 We further measure the noise by using a probe batch to calculate sharpness. A probe batch is a holdout batch that is not used in training. Therefore, probe sharpness is free of this bias.
 
-There is indeed a gap between the batch estimate and the probe sharpness, and it stays constant throughout the stable phase. The right figure shows that the bias doesn't simply scale as 1/LR. The noise itself is different across learning rates.
+There is indeed a gap between the batch estimate and the probe sharpness, and it stays constant throughout the stable phase. The bias × LR chart shows that the bias doesn't simply scale as 1/LR. The noise itself is different across learning rates.
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/image-9.png"
-        alt="Left: the measured sharpness and probe sharpness for Muon and NorMuon; right: the batch noise under different learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>
-        Left: the measured sharpness and probe sharpness in Muon and NorMuon.
-        Right: the batch noise under different learning rates, calculated by
-        (noisy sharpness − probe sharpness) × LR = noise.
-    </figcaption>
-</figure>
+<SharpnessBiasChart part="noise" />
 
 ## Metrics under different learning rates
 
@@ -266,18 +252,11 @@ First, the loss itself across each sweep: every optimizer shows a clear best-LR 
 
 #### NorMuon
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_normuon_metrics.png"
-        alt="NorMuon metrics across learning rates, with sharpness along the update direction peaking near the optimal learning rate"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
+<LrSweepChart optimizer="normuon" />
 
 Sharpness along the update direction peaks near the optimal learning rate for NorMuon, and the same holds for Muon.
 
-In the early stage, the attention O overshoot is lowest at the best learning rate, while the other curves stay ordered by LR.
+In the early stage, the attention O overshoot (the second tab) is lowest at the best learning rate, while the other curves stay ordered by LR.
 
 <details>
 <summary>Other metrics that track the best LR (NorMuon)</summary>
@@ -291,65 +270,18 @@ In the early stage, the attention O overshoot is lowest at the best learning rat
 | upd_erank_frac (early, MAX)   | 0.918 (−3.8%)   | 0.944 (−1.1%)   | 0.955    | 0.954 (−0.1%)   | 0.949 (−0.6%)  | 0.945 (−1.0%)   | 0.940 (−1.5%)  |
 | w_srank (early, MIN)          | 176 (+43%)      | 141 (+15%)      | 123      | 119 (−3.3%)     | 121 (−1.4%)    | 125 (+1.1%)     | 127 (+3.1%)    |
 | ov_n attn_o (early, MIN)      | 0.396 (+40%)    | 0.328 (+15%)    | 0.284    | 0.301 (+5.9%)   | 0.349 (+23%)   | 0.363 (+28%)    | 0.380 (+34%)   |
-| grad_norm attn_k (early, MAX) | 0.054 (+31%)    | 0.056 (+34%)    | 0.041    | 0.037 (−12%)    | 0.025 (−40%)   | 0.023 (−44%)    | 0.019 (−54%)   |
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_normuon_dir_sharpness_global.png"
-        alt="NorMuon global directional sharpness across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_normuon_grad_norm_attn_k.png"
-        alt="NorMuon gradient norm in attention K across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_normuon_ov_n_attn_o.png"
-        alt="NorMuon normalized overshoot in attention O across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_normuon_upd_erank_frac_global.png"
-        alt="NorMuon update effective-rank fraction across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_normuon_w_srank_global.png"
-        alt="NorMuon weight stable rank across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
+<LrSweepChart optimizer="normuon" set="more" />
 
 </details>
 
 #### Muon
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_muon_metrics.png"
-        alt="Muon metrics across learning rates, with update-direction sharpness peaking at the best learning rate"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
+<LrSweepChart optimizer="muon" />
 
 As with NorMuon, the sharpness along the update direction peaks at the best LR. Sharpness works as a clean separator. The best-LR line sits on top throughout the whole stable phase, with both lower and higher LRs below it.
 
-Weight stable rank falls fastest and stays low at the best and higher LRs. The low LRs are still dropping well after step 2,000. The stable rank doesn't vary much when the LR is higher than the best LR. However, the value rises rapidly as the LR goes below the best.
+Weight stable rank (the second tab) falls fastest and stays low at the best and higher LRs. The low LRs are still dropping well after step 2,000. The stable rank doesn't vary much when the LR is higher than the best LR. However, the value rises rapidly as the LR goes below the best.
 
 <details>
 <summary>Other metrics that track the best LR (Muon)</summary>
@@ -363,47 +295,17 @@ Weight stable rank falls fastest and stays low at the best and higher LRs. The l
 | upd_erank_frac (early, MAX)   | 0.928 (−2.9%)   | 0.947 (−0.9%)   | 0.956 (+0.0%)   | 0.956   | 0.951 (−0.4%)  | 0.948 (−0.8%)   | 0.943 (−1.4%)   |
 | w_srank (early, MIN)          | 174 (+47%)      | 139 (+17%)      | 120 (+1.7%)     | 118     | 120 (+1.8%)    | 123 (+4.0%)     | 125 (+5.6%)     |
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_muon_dir_sharpness_global.png"
-        alt="Muon global directional sharpness across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_muon_upd_erank_frac_global.png"
-        alt="Muon update effective-rank fraction across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_muon_w_srank_global.png"
-        alt="Muon weight stable rank across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
+<LrSweepChart optimizer="muon" set="more" />
 
 </details>
 
 #### SOAP
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/image-10.png"
-        alt="SOAP metrics across learning rates, with gradient alignment rising through training and the best LR highest late in training"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
+<LrSweepChart optimizer="soap" />
 
 Alignment with the gradient rises through training, and the best LR stays highest from about step 4,000 onward.
 
-While the global sharpness along the update direction doesn't track the best LR as it does for NorMuon and Muon, a per-block one does. Directional sharpness in the norm layer ranks lowest at the best LR.
+While the global sharpness along the update direction doesn't track the best LR as it does for NorMuon and Muon, a per-block one does. Directional sharpness in the norm layer (the second tab) ranks lowest at the best LR.
 
 <details>
 <summary>Other metrics that track the best LR (SOAP)</summary>
@@ -417,55 +319,17 @@ While the global sharpness along the update direction doesn't track the best LR 
 | dir_sharpness norm (early, MIN) | 0.279 (+159%)    | 0.183 (+69%)     | 0.142 (+31%)    | 0.108    | 0.124 (+14%)    | 0.137 (+27%)   | 0.142 (+31%)   |
 | D1 attn_k (decay, MIN)          | 0.000113 (+144%) | 9.32e-05 (+101%) | 8.39e-05 (+81%) | 4.65e-05 | 5.95e-05 (+28%) | 7.1e-05 (+53%) | 8.1e-05 (+74%) |
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_soap_D1_attn_k.png"
-        alt="SOAP D1 in attention K across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_soap_dir_sharpness_norm.png"
-        alt="SOAP directional sharpness in the norm layer across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_soap_overshoot_attn_o.png"
-        alt="SOAP overshoot in attention O across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_soap_upd_grad_align_global.png"
-        alt="SOAP update-gradient alignment across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
+<LrSweepChart optimizer="soap" set="more" />
 
 </details>
 
 #### AdamW
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/image-11.png"
-        alt="AdamW metrics across learning rates, with the early effective-rank fraction peaking at the best learning rate"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
+<LrSweepChart optimizer="adamw" />
 
 For AdamW, the effective rank fraction in the early stage peaks at the best learning rate. The effective rank fraction is the effective rank divided by the maximum possible rank. It measures the information diversity of the update.
 
-The two metrics separate the clearly lower LRs but can't tell the best apart from the higher ones.
+Both metrics, the effective rank fraction and the attention O update stable rank in the second tab, separate the clearly lower LRs but can't tell the best apart from the higher ones.
 
 <details>
 <summary>Other metrics that track the best LR (AdamW)</summary>
@@ -479,55 +343,17 @@ The two metrics separate the clearly lower LRs but can't tell the best apart fro
 | D1/‖g‖ (stable, MIN)            | 0.036 (+109%) | 0.023 (+35%) | 0.019 (+10%)  | 0.018 (+4.0%) | 0.017   | 0.018 (+4.1%) | 0.018 (+5.3%) | 0.020 (+15%)  |
 | delta_erank attn_k (early, MAX) | 93.3 (−35%)   | 114 (−21%)   | 134 (−7.3%)   | 142 (−1.6%)   | 144     | 144 (−0.4%)   | 142 (−1.2%)   | 133 (−7.5%)   |
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_adamw_D1_over_gradnorm_global.png"
-        alt="AdamW D1 over gradient norm across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_adamw_delta_erank_attn_k.png"
-        alt="AdamW delta effective rank in attention K across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_adamw_upd_erank_frac_global.png"
-        alt="AdamW update effective-rank fraction across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_adamw_upd_srank_attn_o.png"
-        alt="AdamW update stable rank in attention O across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
+<LrSweepChart optimizer="adamw" set="more" />
 
 </details>
 
 #### Sophia
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/image-12.png"
-        alt="Sophia metrics across learning rates, with the update effective-rank fraction separating the too-low learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
+<LrSweepChart optimizer="sophia" />
 
 The update effective rank fraction behaves as it does for AdamW. It also separates the LRs that are too low, but not the higher ones.
 
-In the early window, per-neuron update imbalance roughly increases with learning rate; after roughly step 3,000, the ordering flips, and larger learning rates yield lower imbalance.
+In the early window, per-neuron update imbalance (the second tab) roughly increases with learning rate; after roughly step 3,000, the ordering flips, and larger learning rates yield lower imbalance.
 
 <details>
 <summary>Other metrics that track the best LR (Sophia)</summary>
@@ -541,38 +367,7 @@ In the early window, per-neuron update imbalance roughly increases with learning
 | upd_erank_frac (early, MAX)        | 0.324 (−19%) | 0.374 (−6.1%) | 0.394 (−0.9%) | 0.398       | 0.392 (−1.4%) | 0.387 (−2.6%) | 0.389 (−2.2%) | 0.368 (−7.5%) |
 | upd_srank mlp_gate (decay, MAX)    | 27.6 (−49%)  | 44.9 (−17%)   | 46.4 (−14%)   | 54.1        | 53.2 (−1.8%)  | 52.3 (−3.3%)  | 49.1 (−9.3%)  | 47.1 (−13%)   |
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_sophia_upd_erank_frac_attn_k.png"
-        alt="Sophia update effective-rank fraction in attention K across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_sophia_upd_erank_frac_global.png"
-        alt="Sophia global update effective-rank fraction across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_sophia_upd_srank_mlp_gate.png"
-        alt="Sophia update stable rank in the MLP gate across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/lr_sophia_update_imbalance_global.png"
-        alt="Sophia per-neuron update imbalance across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
+<LrSweepChart optimizer="sophia" set="more" />
 
 </details>
 
@@ -582,46 +377,13 @@ This is a natural concern, since the usual sharpness estimator is inflated by ba
 
 With the probe batch, the sharpness still peaks at the same learning rate. The peak sits on the best learning rate for Muon and one step off for NorMuon.
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/probe_sharpness_normuon.png"
-        alt="Probe directional sharpness on NorMuon across learning rates, peaking near the best learning rate"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>Probe directional sharpness on NorMuon.</figcaption>
-</figure>
-
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/probe_sharpness_muon.png"
-        alt="Probe directional sharpness on Muon across learning rates, peaking at the best learning rate"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>Probe directional sharpness on Muon.</figcaption>
-</figure>
+<ProbeSharpnessChart />
 
 Why does the sharpness peak appear? Global probe sharpness equals each block's sharpness weighted by that block's share of the update. In the Muon and NorMuon sweeps, the LR of the AdamW blocks is fixed. The embedding (AdamW at a fixed LR) dominates the update at low Muon LR. The global peak is the point where the matrix updates take over. The peak may simply reflect the balance between the embedding LR and the Muon LR. Alternatively, this balance may be exactly why the best LR performs best. Our current experiments can't tell these two explanations apart.
 
 The figure below breaks the global sharpness down into the contribution of each block type.
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/image-13.png"
-        alt="Stacked bars of each block type's contribution to global probe sharpness across learning rates, with the embedding's share of the update overlaid as a line and the sharpness peak marked"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>
-        Each bar stacks four groups (attention in blue, MLP in green, embedding
-        in yellow, norm gains in gray). Each group's height is its share of the
-        update size times its own sharpness. The stacks roughly add up to the
-        global probe sharpness, matching it within about 3%. The orange line is
-        the embedding's share of the update (right axis). The black ★ marks the
-        sharpness peak, and the best-LR label is in orange on the x-axis.
-    </figcaption>
-</figure>
+<PeakContributionChart />
 
 In the figure, we can see that nearly all of the peak comes from the attention and MLP contributions, which rise and then fall. The embedding itself contributes little. The peak lands where the embedding's share drops from about 90% toward 40%.
 
@@ -631,43 +393,13 @@ We train the main model at different LRs on 1B tokens.
 
 Most of the proxy-selected indicators don't transfer cleanly to the main model. Several become monotonic in LR. This suggests they measure the LR itself rather than how close it is to the optimum. SOAP's norm-layer sharpness and AdamW's update effective-rank fraction still rise or fall away from the best LR on the low side, but neither separates the best LR from higher ones. Given how many candidates we screened on a single seed, part of the proxy signal is likely selection noise.
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/image-14.png"
-        alt="Indicator values across learning rates, with gray dashed lines for the proxy model and colored lines for the main model, and titles colored by whether the indicator transfers"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>
-        The indicator values across learning rates. Gray dashed lines show the
-        proxy model and colored lines the main model. Stars mark the learning
-        rate with the lowest loss. Titles in red mark metrics that do not
-        transfer to the main model; green marks metrics that transfer, though
-        more weakly; yellow marks metrics whose extremum lands near, but not
-        exactly on, the best learning rate.
-    </figcaption>
-</figure>
+<TransferChart />
 
 The noisy sharpness indicator looks rejected on the main model, but probe sharpness peaks at 0.01 — on the best LR for Muon, and one step below it for NorMuon. **Probe sharpness could serve as an indicator of the best LR band.**
 
 Caveat: Muon's best LR doesn't move between scales in our experiment; it is 0.01 on both models. So "the sharpness peak transfers" can't yet be distinguished from "the sharpness peak always sits near 0.01".
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/main_probe_sharpness_normuon.png"
-        alt="Probe directional sharpness on NorMuon on the main model across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/main_probe_sharpness_muon.png"
-        alt="Probe directional sharpness on Muon on the main model across learning rates"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
+<ProbeSharpnessChart model="main" />
 
 The detailed values of each metric are shown below.
 
@@ -683,7 +415,6 @@ The detailed values of each metric are shown below.
 | upd_erank_frac (early, MAX) ✓ → ✓   | 0.867 (−7%)     | 0.9 (−4%)       | 0.922 (−1%)     | 0.933    | 0.932 (−0%)     |
 | w_srank (early, MIN) ✗ → ✗          | 608 (+33%)      | 598 (+30%)      | 523 (+14%)      | 458      | 436 (−5%)       |
 | overshoot attn_o (early, MIN) ✓ → ✗ | 0.0598 (−50%)   | 0.0965 (−20%)   | 0.125 (+4%)     | 0.12     | 0.117 (−3%)     |
-| grad_norm attn_k (early, MAX) ✗ → ✗ | 0.0905 (+74%)   | 0.0839 (+62%)   | 0.0735 (+41%)   | 0.052    | 0.0506 (−3%)    |
 
 </details>
 
@@ -768,18 +499,7 @@ The setup: Muon for matrix weights, AdamW for non-matrix weights, SOAP for embed
 
 Result: We do change the rank of the embedding, while the other blocks keep about the same rank as the baseline.
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/embed_srank_soapembed.png"
-        alt="The stable rank during training under the SOAP embedding variant and the baseline"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>
-        The stable rank during training under the SOAP embedding variant and the
-        baseline.
-    </figcaption>
-</figure>
+<VariantChart kind="embedSrank" />
 
 But the final loss barely changes: 3.23933 for the baseline vs. 3.23997 for the variant.
 
@@ -789,50 +509,15 @@ In the overshoot metrics, V and K in attention overshoot the most. Muon orthogon
 
 Splitting the heads lowers the overshoot, meaning that the step becomes more precise and the model lands closer to the minimum along its direction.
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/image-15.png"
-        alt="The average overshoot during training and the difference between the baseline and the split-QKV variant"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>
-        The average overshoot during training and the difference between the
-        baseline and the variant.
-    </figcaption>
-</figure>
+<VariantChart kind="overshoot" />
 
 Beyond overshoot, this significantly changes the pattern of alignment. The global alignment reaches a stable level much faster than the baseline. The alignment between the gradient direction and the update direction of attention heads is much higher than the baseline, too.
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/align_splitqkv.png"
-        alt="The update-gradient alignment during training for the split-QKV variant and the baseline"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>
-        The update-gradient alignment during training. The angle between update
-        direction and negative gradient. A value close to 0 means the angle is
-        close to a right angle. The higher the value, the more the update
-        direction resembles the gradient direction.
-    </figcaption>
-</figure>
+<VariantChart kind="align" />
 
 The stable rank of attention heads is also changed.
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/attn_srank_splitqkv.png"
-        alt="The stable rank of attention Q, K, V, and the projection matrix during training steps"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>
-        The stable rank of attention Q, K, V, and projection matrix during
-        training steps.
-    </figcaption>
-</figure>
+<VariantChart kind="attnSrank" />
 
 Despite these changes in metrics, the final eval loss is 3.2339 / 3.240 (two seeds). This makes no meaningful difference compared with the baseline 3.23933.
 
@@ -844,60 +529,17 @@ For both variants, the changes in rank and alignment, as well as the (lack of) c
 
 In the split QKV orthogonalization experiment, the head overshoot moves in opposite directions on the proxy and main models: on the main model, the variant increases the overshoot of every head.
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/image-16.png"
-        alt="On the main model, the split-QKV variant increases the overshoot of every attention head relative to the baseline"
-        loading="lazy"
-        decoding="async"
-    />
-</figure>
+<VariantChart model="main" kind="overshoot" />
 
 The other metrics of the two variants on the main model confirm the proxy picture.
 
 **SOAP for embedding**
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/image-17.png"
-        alt="On the main model, the embedding stable rank increases under the SOAP embedding variant as expected"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>
-        The stable rank increases as expected, since the embedding uses a
-        different optimizer.
-    </figcaption>
-</figure>
+<VariantChart model="main" kind="embedSrank" />
 
 **Split QKV orthogonalization**
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/image-18.png"
-        alt="On the main model, the split-QKV variant's alignment rises faster and keeps an early-stage gap, though the lines separate less than on the proxy model"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>
-        The two lines don't separate as far as on the proxy model, but the
-        variant still rises faster and keeps the gap in the early stage.
-    </figcaption>
-</figure>
-
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/image-19.png"
-        alt="On the main model, the ranking of stable rank by head type matches the proxy model, with the variant higher than the baseline except for the attention output projection"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>
-        The ranking of stable rank in each head type is the same as on the proxy
-        model. The variant is higher than the baseline except for the attention
-        output projection.
-    </figcaption>
-</figure>
+<VariantChart model="main" kind="splitqkv" />
 
 ## Key findings
 

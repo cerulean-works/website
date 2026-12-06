@@ -1,9 +1,10 @@
 ---
 /**
- * Gradient oscillation: cos between consecutive gradients. Left, the global
- * value over training; right, the stable-phase mean per block. One series per
+ * Gradient oscillation: cos between consecutive gradients. Two tabs: the
+ * global value over training, and the stable-phase mean per block. One series per
  * optimizer. `model="main"` shows the 1B runs.
  */
+import ChartTabs from "../charts/ChartTabs.astro";
 import LineChart, { type LineSeries } from "../charts/LineChart.astro";
 import BarChart, { type BarRow } from "../charts/BarChart.astro";
 import type { ChartSeries } from "../charts/chart";
@@ -62,28 +63,30 @@ const barRows: BarRow[] = BLOCKS.map((block) => ({
 }));
 ---
 
-<LineChart
-    title="Gradient oscillation over training (global)"
-    caption="cos between the current gradient and the previous step's. Near 1 the directions repeat; near 0 they are orthogonal; near −1 they flip. The Muon family stays negative (bouncing between valley walls); SOAP and Sophia stay positive; AdamW hovers near 0. Every optimizer drifts upward during the decay."
-    series={lineSeries}
-    x={x}
-    xTicks={xTicks}
-    xLabel="step"
-    yDomain={model === "main" ? [-0.7, 0.4] : [-0.9, 0.7]}
-    yTicks={model === "main" ? [-0.6, -0.3, 0, 0.3] : [-0.8, -0.4, 0, 0.4]}
-    yLabel="cos(gₜ, gₜ₋₁)"
-    format={2}
-    markers={[{ x: decay, label: "decay" }]}
-/>
+<ChartTabs labels={["Over training", "Per block"]} label="Gradient oscillation">
+    <LineChart
+        title="Gradient oscillation over training (global)"
+        caption="cos between the current gradient and the previous step's. Near 1 the directions repeat; near 0 they are orthogonal; near −1 they flip. The Muon family stays negative (bouncing between valley walls); SOAP and Sophia stay positive; AdamW hovers near 0. Every optimizer drifts upward during the decay."
+        series={lineSeries}
+        x={x}
+        xTicks={xTicks}
+        xLabel="step"
+        yDomain={model === "main" ? [-0.7, 0.4] : [-0.9, 0.7]}
+        yTicks={model === "main" ? [-0.6, -0.3, 0, 0.3] : [-0.8, -0.4, 0, 0.4]}
+        yLabel="cos(gₜ, gₜ₋₁)"
+        format={2}
+        markers={[{ x: decay, label: "decay" }]}
+    />
 
-<BarChart
-    title="Gradient oscillation per block (stable phase)"
-    caption="Stable-phase mean per block. The Muon family is most negative in the norm layer — even though the norm layer is updated by AdamW there — a sign the effect is set by the rest of the optimizer, not the block's own update rule."
-    series={barSeries}
-    rows={barRows}
-    domain={[-0.9, 0.5]}
-    ticks={[-0.8, -0.4, 0, 0.4]}
-    format={2}
-    axisLabel="cos(gₜ, gₜ₋₁)"
-    rowHeader="block"
-/>
+    <BarChart
+        title="Gradient oscillation per block (stable phase)"
+        caption="Stable-phase mean per block. The Muon family is most negative in the norm layer — even though the norm layer is updated by AdamW there — a sign the effect is set by the rest of the optimizer, not the block's own update rule."
+        series={barSeries}
+        rows={barRows}
+        domain={[-0.9, 0.5]}
+        ticks={[-0.8, -0.4, 0, 0.4]}
+        format={2}
+        axisLabel="cos(gₜ, gₜ₋₁)"
+        rowHeader="block"
+    />
+</ChartTabs>

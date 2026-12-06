@@ -1,0 +1,67 @@
+---
+/**
+ * One optimizer's proxy learning-rate sweep: each metric over training, one
+ * line per LR (fuller color = higher), the lowest-loss LR bold. `set="headline"`
+ * shows the metrics discussed in the text; `set="more"` the further ones from
+ * the collapsed table. Several metrics share one figure as tabs.
+ */
+import ChartTabs from "../charts/ChartTabs.astro";
+import LineChart from "../charts/LineChart.astro";
+import { METRICS, SWEEP_VIEWS } from "./data";
+import { proxySweeps } from "./figures";
+import {
+    PROXY_STEPS,
+    fitAxis,
+    stepTicks,
+    sweepSeries,
+    windowBand,
+} from "./sweep";
+
+interface Props {
+    optimizer: keyof typeof SWEEP_VIEWS;
+    set?: "headline" | "more";
+}
+
+const { optimizer, set = "headline" } = Astro.props;
+const view = SWEEP_VIEWS[optimizer];
+const sweep = proxySweeps[optimizer];
+
+const charts = view[set].map(([key, window]) => {
+    const meta = METRICS[key];
+    const { x, lines } = sweep.metrics[key];
+    const axis = fitAxis(lines, meta.log);
+    return {
+        key,
+        tab: meta.tab,
+        props: {
+            title: `${view.label}: ${meta.title}`,
+            caption: `Proxy model, 6B tokens. One line per peak learning rate, faint for the lowest and full color for the highest; the bold line (★) has the lowest final eval loss, given in brackets. The shaded band is the ${window} window the table takes its statistic over. Lines are smoothed over 5 logged points.`,
+            series: sweepSeries(sweep.lrs, sweep.loss, sweep.best, lines),
+            x,
+            xDomain: [0, PROXY_STEPS] as [number, number],
+            xTicks: stepTicks(PROXY_STEPS),
+            xLabel: "step",
+            yDomain: axis.domain,
+            yTicks: axis.ticks,
+            yScale: meta.log ? ("log" as const) : ("linear" as const),
+            yLabel: meta.yLabel,
+            format: meta.format,
+            bands: [windowBand(window, PROXY_STEPS)],
+            tableEvery: 10,
+        },
+    };
+});
+---
+
+{charts.length > 1 ? (
+    <ChartTabs
+        labels={charts.map((chart) => chart.tab)}
+        label={`${view.label} learning-rate sweep metrics`}
+    >
+        {charts.map((chart) => (
+            <LineChart {...chart.props} />
+        ))}
+    </ChartTabs>
+) : (
+    charts.map((chart) => <LineChart {...chart.props} />)
+)}

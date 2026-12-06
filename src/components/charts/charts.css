@@ -23,11 +23,21 @@
     --chart-5: #b58e48;
 }
 
-.chart-c1 { --chart-color: var(--chart-1); }
-.chart-c2 { --chart-color: var(--chart-2); }
-.chart-c3 { --chart-color: var(--chart-3); }
-.chart-c4 { --chart-color: var(--chart-4); }
-.chart-c5 { --chart-color: var(--chart-5); }
+.chart-c1 {
+    --chart-color: var(--chart-1);
+}
+.chart-c2 {
+    --chart-color: var(--chart-2);
+}
+.chart-c3 {
+    --chart-color: var(--chart-3);
+}
+.chart-c4 {
+    --chart-color: var(--chart-4);
+}
+.chart-c5 {
+    --chart-color: var(--chart-5);
+}
 
 .chart-title {
     font: 500 16px/1.4 var(--font-ui);
@@ -293,5 +303,19 @@
 @media (prefers-reduced-motion: reduce) {
     .chart-tip {
         transition: none;
+    }
+}
+
+/*
+ * Wide figures: side-by-side comparisons may run past the reading column, but
+ * only to the right, since the contents rail holds the left margin. The width
+ * is what remains to the viewport edge less the page gutter (the article body
+ * starts 26px inside the reading column), capped at 1000px. Clearing floats
+ * keeps a margin note above from overlapping the figure.
+ */
+@media (min-width: 960px) {
+    .chart-wide {
+        width: min(1000px, calc(50vw + 334px - var(--c-gutter) - 16px));
+        clear: right;
     }
 }

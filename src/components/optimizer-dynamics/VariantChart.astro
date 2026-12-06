@@ -1,0 +1,179 @@
+---
+/**
+ * The interventions on NorMuon: SOAP on the embedding and split (per-head)
+ * Q/K/V orthogonalization, against the baseline. `model` picks the proxy
+ * (174M, 1B tokens, two split seeds) or the main model (1B, 3B tokens, one
+ * seed each). `kind` picks the view:
+ * - "embedSrank": tied-embedding stable rank, baseline vs. SOAP embedding
+ * - "overshoot": stable-phase overshoot per attention block
+ * - "align": update–gradient alignment
+ * - "attnSrank": stable rank of attention Q, K, V and O, one tab each
+ * - "splitqkv": alignment and the four attention ranks as one tabbed figure
+ */
+import BarChart, { type BarRow } from "../charts/BarChart.astro";
+import ChartTabs from "../charts/ChartTabs.astro";
+import LineChart, { type LineSeries } from "../charts/LineChart.astro";
+import { fitAxis, stepTicks } from "./sweep";
+import { mainVariants, proxyVariants } from "./figures";
+
+interface Props {
+    model?: "proxy" | "main";
+    kind: "embedSrank" | "overshoot" | "align" | "attnSrank" | "splitqkv";
+}
+
+const { model = "proxy", kind } = Astro.props;
+const main = model === "main";
+const data = main ? mainVariants : proxyVariants;
+const steps = main ? 8580 : 3810;
+const scaleText = main
+    ? "Main model, 3B tokens (seed 1)"
+    : "Proxy model, 1B tokens";
+
+const markers = [
+    ...(data.batch
+        ? [{ x: data.batch, label: "batch 32→64", dotted: true }]
+        : []),
+    { x: data.decay, label: "decay" },
+];
+
+const BASELINE = {
+    key: "baseline",
+    label: "NorMuon baseline",
+    color: 3 as const,
+};
+const splitRuns = main
+    ? [{ key: "split", label: "Q/K/V per head", color: 1 as const }]
+    : [
+          {
+              key: "split",
+              label: "Q/K/V per head (seed 42)",
+              color: 1 as const,
+          },
+          {
+              key: "split1",
+              label: "Q/K/V per head (seed 1)",
+              color: 1 as const,
+              dashed: true,
+              // Lighter, so the second seed reads as a bar too, not only as a dashed line.
+              tone: "color-mix(in srgb, var(--chart-1) 50%, var(--chart-surface))",
+          },
+      ];
+const splitSeries = [BASELINE, ...splitRuns];
+
+function lines(
+    set: { x: number[]; lines: (number | null)[][] },
+    defs: typeof splitSeries
+) {
+    const series: LineSeries[] = defs.map((def, i) =>
+        Object.assign({ values: set.lines[i] }, def)
+    );
+    const axis = fitAxis(set.lines);
+    return {
+        series,
+        x: set.x,
+        xDomain: [0, steps] as [number, number],
+        xTicks: stepTicks(steps),
+        xLabel: "step",
+        yDomain: axis.domain,
+        yTicks: axis.ticks,
+        markers,
+        connect: true,
+    };
+}
+
+const alignChart = {
+    ...lines(data.align, splitSeries),
+    title: "Update–gradient alignment (global)",
+    caption: main
+        ? `${scaleText}, smoothed over 5 logged points. The two lines don't separate as far as on the proxy model, but the variant still rises faster and keeps the gap in the early stage.`
+        : `${scaleText}. cos(update, −gradient): near 0 the update is nearly at a right angle to the gradient; higher means the update direction resembles the gradient more.`,
+    yLabel: "cos(ΔW, −g)",
+    format: 3,
+};
+
+const ATTN = ["attn_q", "attn_k", "attn_v", "attn_o"] as const;
+const rankCharts = ATTN.map((block) =>
+    Object.assign(lines(data.attnSrank[block], splitSeries), {
+        title: `Stable rank of ${block}`,
+        caption: main
+            ? `${scaleText}. The ranking by head type matches the proxy model: the variant sits below the baseline except in the attention output projection.`
+            : `${scaleText}. The variant sits below the baseline in Q and K, about level in V, and above it in the output projection.`,
+        yLabel: "stable rank",
+        format: 1,
+    })
+);
+
+const embedChart = {
+    ...lines(data.embedSrank, [
+        BASELINE,
+        {
+            key: "soap",
+            label: "NorMuon + SOAP on the embedding",
+            color: 2 as const,
+        },
+    ]),
+    title: "Tied-embedding stable rank",
+    caption: main
+        ? `${scaleText}. The stable rank increases as expected, since the embedding uses a different optimizer.`
+        : `${scaleText}. SOAP on the embedding lifts its stable rank well above the baseline.`,
+    yLabel: "stable rank",
+    format: 1,
+};
+
+const overshootRows: BarRow[] = Object.entries(data.overshoot).map(
+    ([block, values]) => ({
+        label: block,
+        values: Object.fromEntries(
+            splitSeries.map((def, i) => [def.key, values[i]])
+        ),
+    })
+);
+const change = (block: string) => {
+    const [base, ...split] = data.overshoot[block];
+    const mean = split.reduce((a, b) => a + b, 0) / split.length;
+    const pct = Math.round(((mean - base) / base) * 100);
+    return `${block} ${pct > 0 ? "+" : pct < 0 ? "−" : "±"}${Math.abs(pct)}%`;
+};
+const overshootMax = Math.max(...Object.values(data.overshoot).flat());
+const overshootAxis = {
+    domain: [0, overshootMax * 1.1] as [number, number],
+    ticks: fitAxis([[0, overshootMax]]).ticks.filter(
+        (tick) => tick <= overshootMax * 1.1
+    ),
+};
+const overshootCaption = `${scaleText}. Stable-phase median of cos(ΔW, gₜ) / cos(ΔW, −gₜ₋₁) per block. Change of the variant${main ? "" : " (two-seed mean)"} vs. the baseline: ${Object.keys(data.overshoot).map(change).join(", ")}.`;
+---
+
+{kind === "embedSrank" && <LineChart {...embedChart} />}
+{kind === "align" && <LineChart {...alignChart} />}
+{kind === "attnSrank" && (
+    <ChartTabs labels={[...ATTN]} label="Attention stable rank">
+        {rankCharts.map((chart) => (
+            <LineChart {...chart} />
+        ))}
+    </ChartTabs>
+)}
+{kind === "splitqkv" && (
+    <ChartTabs
+        labels={["Alignment", ...ATTN.map((block) => `${block} rank`)]}
+        label="Split Q/K/V metrics"
+    >
+        <LineChart {...alignChart} />
+        {rankCharts.map((chart) => (
+            <LineChart {...chart} />
+        ))}
+    </ChartTabs>
+)}
+{kind === "overshoot" && (
+    <BarChart
+        title="Overshoot per attention block: baseline vs. Q/K/V per head"
+        caption={overshootCaption}
+        series={splitSeries}
+        rows={overshootRows}
+        domain={overshootAxis.domain}
+        ticks={overshootAxis.ticks}
+        format={3}
+        axisLabel="overshoot (stable-phase median)"
+        rowHeader="block"
+    />
+)}

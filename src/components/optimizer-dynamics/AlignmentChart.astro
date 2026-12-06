@@ -1,9 +1,10 @@
 ---
 /**
- * Alignment of the update step: left, cos(ΔW, −g) — how much the update keeps of
- * the gradient direction; right, cos(ΔW_t, ΔW_{t-1}) — how much consecutive
- * updates repeat. One line per optimizer. `model="main"` shows the 1B runs.
+ * Alignment of the update step, as two tabs: cos(ΔW, −g) — how much the update
+ * keeps of the gradient direction — and cos(ΔW_t, ΔW_{t-1}) — how much
+ * consecutive updates repeat. One line per optimizer. `model="main"` shows the 1B runs.
  */
+import ChartTabs from "../charts/ChartTabs.astro";
 import LineChart, { type LineSeries } from "../charts/LineChart.astro";
 import {
     OPT_ORDER,
@@ -49,30 +50,35 @@ const cosData = model === "main" ? mainUpdCosGlobal : proxyUpdCosGlobal;
 const markers = [{ x: decay, label: "decay" }];
 ---
 
-<LineChart
-    title="Update vs. negative gradient: cos(ΔW, −g)"
-    caption="How much of the raw gradient direction survives the update. All optimizers rotate far off the gradient (values well below 1), AdamW least so. Alignment rises through the early phase and again during the decay."
-    series={build(alignData)}
-    x={x}
-    xTicks={xTicks}
-    xLabel="step"
-    yDomain={[0, 0.28]}
-    yTicks={[0, 0.05, 0.1, 0.15, 0.2, 0.25]}
-    yLabel="cos(ΔW, −g)"
-    format={3}
-    markers={markers}
-/>
+<ChartTabs
+    labels={["Update vs. gradient", "Consecutive updates"]}
+    label="Update alignment"
+>
+    <LineChart
+        title="Update vs. negative gradient: cos(ΔW, −g)"
+        caption="How much of the raw gradient direction survives the update. All optimizers rotate far off the gradient (values well below 1), AdamW least so. Alignment rises through the early phase and again during the decay."
+        series={build(alignData)}
+        x={x}
+        xTicks={xTicks}
+        xLabel="step"
+        yDomain={[0, 0.28]}
+        yTicks={[0, 0.05, 0.1, 0.15, 0.2, 0.25]}
+        yLabel="cos(ΔW, −g)"
+        format={3}
+        markers={markers}
+    />
 
-<LineChart
-    title="Consecutive updates: cos(ΔWₜ, ΔWₜ₋₁)"
-    caption="How much each update repeats the previous one. Every optimizer keeps consecutive updates very similar (values near 1); SOAP highest, the Muon family lowest."
-    series={build(cosData)}
-    x={x}
-    xTicks={xTicks}
-    xLabel="step"
-    yDomain={[0.8, 0.99]}
-    yTicks={[0.82, 0.86, 0.9, 0.94, 0.98]}
-    yLabel="cos(ΔWₜ, ΔWₜ₋₁)"
-    format={3}
-    markers={markers}
-/>
+    <LineChart
+        title="Consecutive updates: cos(ΔWₜ, ΔWₜ₋₁)"
+        caption="How much each update repeats the previous one. Every optimizer keeps consecutive updates very similar (values near 1); SOAP highest, the Muon family lowest."
+        series={build(cosData)}
+        x={x}
+        xTicks={xTicks}
+        xLabel="step"
+        yDomain={[0.8, 0.99]}
+        yTicks={[0.82, 0.86, 0.9, 0.94, 0.98]}
+        yLabel="cos(ΔWₜ, ΔWₜ₋₁)"
+        format={3}
+        markers={markers}
+    />
+</ChartTabs>
