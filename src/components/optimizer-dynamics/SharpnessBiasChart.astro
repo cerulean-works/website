@@ -1,0 +1,167 @@
+---
+/**
+ * Why sharpness rises during the decay. `part="decay"`: the directional
+ * sharpness of each tuned proxy run, and the same times the learning rate,
+ * both relative to their late-stable median, side by side. `part="noise"`: the
+ * batch-noise estimate against the noise-free probe over training, and the
+ * bias times the learning rate across the Muon and NorMuon sweeps.
+ */
+import ChartRow from "../charts/ChartRow.astro";
+import LineChart, { type LineSeries } from "../charts/LineChart.astro";
+import { formatLr } from "./data";
+import { OPT_COLOR, OPT_ORDER, OPT_SHAPE } from "./dynamics";
+import {
+    noiseBias,
+    noiseBiasSeries,
+    probeVsLr,
+    sharpnessBias,
+} from "./figures";
+import { PROXY_STEPS, fitAxis, stepTicks } from "./sweep";
+
+interface Props {
+    part: "decay" | "noise";
+}
+
+const { part } = Astro.props;
+
+const decayLines = (data: Record<string, (number | null)[]>): LineSeries[] =>
+    OPT_ORDER.map((opt) => ({
+        key: opt,
+        label: opt,
+        color: OPT_COLOR[opt],
+        shape: OPT_SHAPE[opt],
+        values: data[opt],
+    }));
+
+const decayShared = {
+    x: sharpnessBias.x,
+    xDomain: [8000, 11440] as [number, number],
+    xTicks: [8000, 9000, 10000, 11000],
+    xLabel: "step",
+    yScale: "log" as const,
+    format: 2,
+    markers: [{ x: sharpnessBias.decay, label: "decay" }],
+    tableEvery: 6,
+};
+const rawAxis = fitAxis(Object.values(sharpnessBias.raw), true);
+const scaledAxis = fitAxis(Object.values(sharpnessBias.scaled), true);
+
+const lrs = probeVsLr.proxy.muon.lrs;
+const lrText = lrs.map(formatLr);
+const biasAxis = fitAxis([noiseBias.muon, noiseBias.normuon], true);
+const seriesAxis = fitAxis(
+    [
+        noiseBiasSeries.muonNoisy,
+        noiseBiasSeries.muonProbe,
+        noiseBiasSeries.normuonNoisy,
+        noiseBiasSeries.normuonProbe,
+    ],
+    true
+);
+---
+
+{part === "decay" ? (
+    <ChartRow>
+        <LineChart
+            title="Directional sharpness, relative to the late-stable median"
+            caption="Every optimizer's sharpness climbs about tenfold during the decay. The estimate's bias grows as 1/LR while the learning rate decays."
+            series={decayLines(sharpnessBias.raw)}
+            yDomain={rawAxis.domain}
+            yTicks={rawAxis.ticks}
+            yLabel="dir_sharpness ÷ median (log)"
+            {...decayShared}
+        />
+        <LineChart
+            title="Directional sharpness × LR, relative to the late-stable median"
+            caption="Multiplying by the learning rate removes the 1/LR scale, and the rise disappears: the curve stays near 1 and drifts down during the decay."
+            series={decayLines(sharpnessBias.scaled)}
+            yDomain={scaledAxis.domain}
+            yTicks={scaledAxis.ticks}
+            yLabel="dir_sharpness × LR ÷ median (log)"
+            {...decayShared}
+        />
+    </ChartRow>
+) : (
+    <ChartRow>
+        <LineChart
+            title="Batch-noise estimate vs. noise-free probe"
+            caption="Directional sharpness on the training batch (dashed) and on a held-out probe batch (solid), for Muon at LR 0.01 and NorMuon at LR 0.005. During the LR decay the noisy estimate rises while the probe sharpness falls."
+            series={[
+                {
+                    key: "mn",
+                    label: "Muon, batch-noise estimate",
+                    color: 1,
+                    dashed: true,
+                    values: noiseBiasSeries.muonNoisy,
+                },
+                {
+                    key: "mp",
+                    label: "Muon, noise-free probe",
+                    color: 1,
+                    values: noiseBiasSeries.muonProbe,
+                },
+                {
+                    key: "nn",
+                    label: "NorMuon, batch-noise estimate",
+                    color: 2,
+                    dashed: true,
+                    values: noiseBiasSeries.normuonNoisy,
+                },
+                {
+                    key: "np",
+                    label: "NorMuon, noise-free probe",
+                    color: 2,
+                    values: noiseBiasSeries.normuonProbe,
+                },
+            ]}
+            x={noiseBiasSeries.x}
+            xDomain={[0, PROXY_STEPS]}
+            xTicks={stepTicks(PROXY_STEPS)}
+            xLabel="step"
+            yDomain={seriesAxis.domain}
+            yTicks={seriesAxis.ticks}
+            yScale="log"
+            yLabel="directional sharpness, global (log)"
+            format="sci"
+            bands={[
+                { from: 0.9 * PROXY_STEPS, to: PROXY_STEPS, label: "LR decay" },
+            ]}
+            tableEvery={10}
+        />
+        <LineChart
+            title="Bias × LR across the learning-rate sweep"
+            caption="(Batch-noise estimate − probe sharpness) × LR, stable-phase medians. If the bias scaled as 1/LR this would be flat; instead it grows about 13× from LR 0.00125 to 0.02, so the noise itself differs across learning rates. Muon and NorMuon nearly coincide."
+            series={[
+                {
+                    key: "muon",
+                    label: "Muon",
+                    color: 1,
+                    shape: "dot",
+                    values: noiseBias.muon,
+                },
+                {
+                    key: "normuon",
+                    label: "NorMuon",
+                    color: 2,
+                    shape: "ring",
+                    dashed: true,
+                    values: noiseBias.normuon,
+                },
+            ]}
+            x={lrs}
+            xScale="log"
+            xDomain={[lrs[0] / 1.25, lrs[lrs.length - 1] * 1.25]}
+            xTicks={lrs}
+            xTickText={lrText}
+            xText={lrText}
+            xLabel="peak LR"
+            yDomain={biasAxis.domain}
+            yTicks={biasAxis.ticks}
+            yScale="log"
+            yLabel="bias × LR (log)"
+            format="sci"
+            points
+            tableEvery={1}
+        />
+    </ChartRow>
+)}
