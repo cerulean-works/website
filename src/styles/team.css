@@ -1,0 +1,125 @@
+/* Team directory: one flat editorial row per member, divided by quiet rules. */
+.team-main {
+    padding-block: 64px 112px;
+}
+
+.team-intro {
+    max-width: var(--c-reading-max);
+    margin-bottom: 48px;
+}
+
+.team-intro h1 {
+    font: 400 clamp(30px, 3vw, 36px) / 1.16 var(--font-editorial);
+    letter-spacing: -0.02em;
+}
+
+.team-intro p {
+    margin-top: 16px;
+    color: var(--c-muted);
+    font: 400 18px/1.5 var(--font-editorial);
+}
+
+/* Members always stack; each row holds the portrait and its details. */
+.team-member {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+    padding-block: 36px;
+    border-top: 1px solid var(--c-rule);
+}
+
+.team-member:last-child {
+    border-bottom: 1px solid var(--c-rule);
+}
+
+.team-portrait {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--c-deep);
+}
+
+.team-member-body {
+    max-width: var(--c-reading-max);
+    min-width: 0;
+}
+
+.team-member h2 {
+    font: 400 28px/1.15 var(--font-editorial);
+    letter-spacing: -0.02em;
+}
+
+.team-member-full-name {
+    color: var(--c-muted);
+    font-size: 0.64em;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+
+.team-member-role {
+    margin-top: 6px;
+    color: var(--c-muted);
+    font: 500 17px/1.45 var(--font-ui);
+}
+
+.team-member-bio {
+    margin-top: 16px;
+    font: 400 16px/1.6 var(--font-ui);
+}
+
+/* Reading-text links: a short underlined phrase, as in article bodies. */
+.team-member-bio a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+.team-member-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.team-member-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    margin-top: 8px;
+    font: 400 16px/1.5 var(--font-ui);
+}
+
+/* Quiet Action: a plain reading-blue link with a 44px target. */
+.team-member-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    color: var(--c-link);
+}
+
+@media (max-width: 600px) {
+    .team-main {
+        padding-block: 48px 80px;
+    }
+
+    .team-intro {
+        margin-bottom: 32px;
+    }
+
+    .team-member {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 20px;
+        padding-block: 32px;
+    }
+
+    .team-portrait {
+        width: min(100%, 200px);
+    }
+
+    .team-member h2 {
+        font-size: 26px;
+    }
+}
