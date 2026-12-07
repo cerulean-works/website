@@ -144,6 +144,24 @@ const { labels, label } = Astro.props;
         margin-block: 24px 0;
     }
 
+    /*
+     * A tab group inside another (views inside Proxy / Main) reads as a
+     * second level: no hairline, smaller labels, closer to the outer row.
+     */
+    .chart-tabs-panels > .chart-tabs {
+        margin-top: 12px;
+    }
+
+    .chart-tabs-panels > .chart-tabs > .chart-tabs-list {
+        gap: 4px 20px;
+        border-bottom: 0;
+    }
+
+    .chart-tabs-panels > .chart-tabs > .chart-tabs-list > .chart-tab {
+        padding: 4px 0;
+        font-size: 13px;
+    }
+
     .chart-tabs-panels > :global([hidden]) {
         display: none !important;
     }

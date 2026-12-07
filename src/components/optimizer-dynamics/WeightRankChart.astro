@@ -53,7 +53,11 @@ const markers = [{ x: decay, label: "decay" }];
 <ChartTabs labels={["Hidden matrices", "Embedding"]} label="Weight stable rank">
     <LineChart
         title="Weight stable rank, mean over hidden matrices"
-        caption="Stable rank of the hidden weight matrices, averaged across blocks, over training. The matrix-based optimizers (Muon family, SOAP) settle far higher than AdamW and Sophia."
+        caption={
+            model === "main"
+                ? "Stable rank of the hidden weight matrices, averaged across blocks, over training. The matrix-based optimizers (Muon family, SOAP) settle far higher than AdamW."
+                : "Stable rank of the hidden weight matrices, averaged across blocks, over training. The matrix-based optimizers (Muon family, SOAP) settle far higher than AdamW and Sophia."
+        }
         series={build(globalData)}
         x={x}
         xTicks={xTicks}
