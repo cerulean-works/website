@@ -1,4 +1,4 @@
-# Cerulean website
+<p align="center"><img src=".github/assets/banner.png" alt="Website" width="100%"></p>
 
 The Cerulean marketing site and blog, built with Astro and deployed as static assets on Cloudflare.
 
