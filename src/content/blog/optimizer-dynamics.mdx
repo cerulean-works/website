@@ -28,6 +28,7 @@ import PeakContributionChart from "../../components/optimizer-dynamics/PeakContr
 import TransferChart from "../../components/optimizer-dynamics/TransferChart.astro";
 import VariantChart from "../../components/optimizer-dynamics/VariantChart.astro";
 import ChartRow from "../../components/charts/ChartRow.astro";
+import ChartTabs from "../../components/charts/ChartTabs.astro";
 import RiverValleyDiagram from "../../components/optimizer-dynamics/RiverValleyDiagram.astro";
 
 Optimizer dynamics can distinguish optimizers, but mostly can't predict the runs within the same optimizer family, with one candidate exception.
@@ -48,31 +49,36 @@ Throughout this article, we specifically investigate the following questions of 
 
 ## Can optimizer dynamics predict optimizer performance?
 
-### Final loss of different optimizers
+### Matrix-based optimizers reach the lowest loss
 
 We first observe the final eval loss of each optimizer with tuned hyperparameters.
 
-<FinalLossChart />
+<ChartTabs labels={["Proxy 174M", "Main 1B"]} label="Final eval loss by model">
+    <FinalLossChart />
+    <FinalLossChart model="main" />
+</ChartTabs>
 
-Matrix-based optimizers perform better than non-matrix ones. In the following sections, we explore the correlation between the final achievable loss and metric patterns across optimizers.
-
-The ranking holds on the main model, too.
-
-<FinalLossChart model="main" />
+Matrix-based optimizers perform better than non-matrix ones, and the ranking holds on the main model (the "Main 1B" tab). In the following sections, we explore the correlation between the final achievable loss and metric patterns across optimizers.
 
 **Caveat.** AdamW is weakly tuned in our experiment, and weight decay has almost no effect on it. Therefore, the ranking may be slightly biased, and AdamW could perform better given enough compute to tune it.
 
-### Metric: Rank
+### Matrix-based optimizers keep a higher stable rank
 
 The rank of a matrix is the maximum number of linearly independent rows or columns it contains. While rank measures the output dimension of the weight, it is sensitive to noise. Stable rank, on the other hand, is robust to noise. Stable rank is defined as the ratio of the sum of all squared singular values to the square of the maximum singular value. It roughly measures "how many directions are actually useful".
 
 We calculate the stable rank of each weight matrix, including the embedding, MLP, and attention matrices.
 
-<WeightRankChart />
+<ChartTabs
+    labels={["Proxy 174M", "Main 1B"]}
+    label="Weight stable rank by model"
+>
+    <WeightRankChart />
+    <WeightRankChart model="main" />
+</ChartTabs>
 
 The rank follows a similar trend over training in all block types except the embedding. Our setting follows the common Muon setting that uses AdamW for non-matrix weights and the embedding. Therefore, the embedding's stable rank under the Muon optimizer is similar to that under AdamW.
 
-SOAP reaches the highest rank in the embedding and attention K, while the Muon family reaches the highest rank in the rest. On average, the rank order is Muon family = SOAP > AdamW > Sophia.
+SOAP reaches the highest rank in the embedding and attention K, while the Muon family reaches the highest rank in the rest. On average, the rank order is Muon family = SOAP > AdamW > Sophia, and it holds on the main model as well.
 
 Plotting the final eval loss directly against mean rank shows a clear negative correlation. However, the correlation holds only across optimizer families, not within each cluster, as our experiment that changes the rank directly (in a later section) shows. The same pattern appears on both models.
 
@@ -81,17 +87,19 @@ Plotting the final eval loss directly against mean rank shows a clear negative c
     <RankLossScatter model="main" />
 </ChartRow>
 
-The stable rank ranking holds on the main model as well.
-
-<WeightRankChart model="main" />
-
-### Metric: Oscillation
+### The Muon family's gradients reverse between steps
 
 Next, we investigate how the gradient direction changes between steps by measuring the angle between gradients from consecutive steps.
 
-<OscillationChart />
+<ChartTabs
+    labels={["Proxy 174M", "Main 1B"]}
+    label="Gradient oscillation by model"
+>
+    <OscillationChart />
+    <OscillationChart model="main" />
+</ChartTabs>
 
-Different optimizers exhibit very different oscillation behavior. The values of SOAP and Sophia stay positive all the time. AdamW stays around 0, meaning that the gradients are mostly orthogonal between steps. The Muon family stays negative almost all the time. We interpret this as bouncing: in the river-valley view, Muon bounces between the hillsides.
+Different optimizers exhibit very different oscillation behavior. The values of SOAP and Sophia stay positive all the time. AdamW stays around 0, meaning that the gradients are mostly orthogonal between steps. The Muon family stays negative almost all the time. We interpret this as bouncing: in the river-valley view, Muon bounces between the hillsides. The ranking across optimizers holds on the main model.
 
 The river-valley picture comes from a recent study<Sidenote title="Understanding Warmup-Stable-Decay Learning Rates: A River Valley Loss Landscape Perspective" authors="Wen et al." venue="2024" href="https://arxiv.org/abs/2410.05192v3" />: the loss landscape resembles a valley with a river running along its floor, where some directions lower the loss and others raise it.
 
@@ -103,27 +111,22 @@ First, in the "Over training" view, the gradient angle of every optimizer moves 
 
 Second, in the "Per block" view, the average angle under the Muon family is most negative in the norm layer. This is counterintuitive: in the Muon setting, the norm layer is updated by AdamW, just as in the pure AdamW run, yet its value is positive under pure AdamW.
 
-The ranking of oscillation across optimizers holds on the main model, too.
-
-<OscillationChart model="main" />
-
-### Alignment
+### Every optimizer rotates the update away from the gradient
 
 To understand the relationship between the gradient and the update step, we look at the angle between them.
 
-<AlignmentChart />
+<ChartTabs labels={["Proxy 174M", "Main 1B"]} label="Alignment by model">
+    <AlignmentChart />
+    <AlignmentChart model="main" />
+</ChartTabs>
 
 From both alignment views above, we observe that all optimizers rotate the update far away from the gradient direction. Moreover, each update is close to the previous one.
 
 These metrics show that the optimizers in our experiment perform heavy preconditioning on the gradient. Yet the level of alignment still differs between families.
 
-The alignment between the update and the gradient rises during the early phase, plateaus, and then rises again during the learning rate decay.
+The alignment between the update and the gradient rises during the early phase, plateaus, and then rises again during the learning rate decay. Both the ranking and the final rise hold on the main model.
 
-The alignment ranking and the final rising behavior hold on the main model, too.
-
-<AlignmentChart model="main" />
-
-### Overshoot
+### Every optimizer overshoots
 
 We want to investigate the overshoot behavior: does the optimizer step go past the minimum along its own direction?
 
@@ -133,19 +136,18 @@ $$
 
 This compares the gradient along the step direction at the start and at the end of the step. If overshoot is positive, it typically means the step goes past the minimum along its own direction. On the other hand, the step stays on the slope toward the minimum when overshoot is negative.
 
-<OvershootChart />
+<ChartTabs labels={["Proxy 174M", "Main 1B"]} label="Overshoot by model">
+    <OvershootChart />
+    <OvershootChart model="main" />
+</ChartTabs>
 
 **Overshoot is positive in 59 of 59 measurements for every optimizer.** Every step goes past the minimum along its own direction, which is consistent with training near the edge of stability.
 
 Among all blocks, attn_v overshoots the most under every optimizer.
 
-SOAP has the lowest overshoot in every block.
+SOAP has the lowest overshoot in every block. The ranking across optimizers and blocks mostly transfers to the main model.
 
-The overshoot ranking across optimizers and blocks mostly transfers to the main model.
-
-<OvershootChart model="main" />
-
-### Common metrics may include biases
+### Batch noise inflates the sharpness estimate
 
 **The rise in sharpness during the decay is a measurement artifact.**
 
@@ -484,7 +486,7 @@ The seed-to-seed noise on the main model is up to 0.016.
 
 </aside>
 
-### SOAP for embedding
+### SOAP on the embedding raises its rank, not the loss
 
 Rank correlates with final loss across optimizer families. We then try to choose the optimizer for each block so that it reaches the highest rank possible.
 
@@ -496,7 +498,7 @@ Result: We do change the rank of the embedding, while the other blocks keep abou
 
 But the final loss barely changes: 3.23933 for the baseline vs. 3.23997 for the variant.
 
-### Split QKV orthogonalization
+### Per-head Q/K/V orthogonalization changes the dynamics, not the loss
 
 In the overshoot metrics, V and K in attention overshoot the most. Muon orthogonalizes each weight matrix as a whole. But q_proj, k_proj, and v_proj are really stacks of independent attention heads: 12 query heads and 4 shared key/value heads. Therefore, we orthogonalize Q, K, and V per attention head instead of as whole matrices. This method is called MuonSplit.<Sidenote title="When and Why Grouping Attention Heads Accelerates Muon Optimization" authors="Zhang et al." venue="2026" href="https://arxiv.org/abs/2605.08933v1" />
 
@@ -514,7 +516,7 @@ The stable rank of attention heads is also changed.
 
 Despite these changes in metrics, the final eval loss is 3.2339 / 3.240 (two seeds). This makes no meaningful difference compared with the baseline 3.23933.
 
-### Same variant on the main model
+### The main model repeats the result, except for overshoot
 
 We also tested the above two variants on the main model with 3B tokens. The rank and alignment change in a similar way. The difference in loss is also within seed-to-seed noise (SOAP embedding 2.7112 / 2.7086, Split QKV 2.7037 / 2.7047 against the baseline 2.7064).
 

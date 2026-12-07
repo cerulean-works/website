@@ -66,7 +66,11 @@ const barRows: BarRow[] = BLOCKS.map((block) => ({
 <ChartTabs labels={["Over training", "Per block"]} label="Gradient oscillation">
     <LineChart
         title="Gradient oscillation over training (global)"
-        caption="cos between the current gradient and the previous step's. Near 1 the directions repeat; near 0 they are orthogonal; near −1 they flip. The Muon family stays negative (bouncing between valley walls); SOAP and Sophia stay positive; AdamW hovers near 0. Every optimizer drifts upward during the decay."
+        caption={
+            model === "main"
+                ? "cos between the current gradient and the previous step's. Near 1 the directions repeat; near 0 they are orthogonal; near −1 they flip. The Muon family stays negative (bouncing between valley walls); SOAP stays positive; AdamW hovers near 0. Every optimizer drifts upward during the decay."
+                : "cos between the current gradient and the previous step's. Near 1 the directions repeat; near 0 they are orthogonal; near −1 they flip. The Muon family stays negative (bouncing between valley walls); SOAP and Sophia stay positive; AdamW hovers near 0. Every optimizer drifts upward during the decay."
+        }
         series={lineSeries}
         x={x}
         xTicks={xTicks}
