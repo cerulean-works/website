@@ -31,7 +31,12 @@ import ChartRow from "../../components/charts/ChartRow.astro";
 import ChartTabs from "../../components/charts/ChartTabs.astro";
 import RiverValleyDiagram from "../../components/optimizer-dynamics/RiverValleyDiagram.astro";
 
-Optimizer dynamics can distinguish optimizers, but mostly can't predict the runs within the same optimizer family, with one candidate exception.
+Optimizer dynamics, the statistics of the gradient and the update logged during training, separate optimizer families clearly but mostly can't rank runs within one family. The one candidate exception is probe sharpness for Muon: it peaks at the best learning rate, 0.01, on both a 174M and a 1B model.
+
+- Matrix-based optimizers (Muon, NorMuon, SOAP) reach a weight stable rank of about 111 on the proxy model, against 59 for AdamW and 46 for Sophia, and a lower final loss (2.983–2.985, against 3.015 and 3.052).
+- Every optimizer overshoots: the step passes the minimum along its own direction in 59 of 59 measurements.
+- Changing a metric directly, with SOAP on the embedding or per-head Q/K/V orthogonalization, moves the metric but leaves the final loss within seed noise, on both models.
+- Most indicators of the best learning rate found on the proxy model don't transfer to the main model. Probe sharpness for Muon does, but Muon's best LR is 0.01 at both scales, so we can't yet tell whether the peak tracks the best LR or simply sits at 0.01.
 
 All training and logging code is on <a href={REPO_URL}>GitHub</a>.
 
@@ -536,11 +541,14 @@ The other metrics of the two variants on the main model confirm the proxy pictur
 
 <VariantChart model="main" kind="splitqkv" />
 
+Blocks do differ: attention V overshoots the most under every optimizer, the norm layer oscillates most under the Muon family, and SOAP reaches the highest rank in the embedding and attention K. Choosing an optimizer per block by these metrics did not pay off in our two tests: SOAP on the embedding and per-head Q/K/V orthogonalization both left the final loss within seed noise.
+
 ## Key findings
 
 - Optimizer families show distinct patterns in rank, oscillation, alignment and overshoot, and these rankings are the same at both the 174M and 1B scales.
 - Directly manipulating the metrics doesn't change the final loss within optimizer families.
 - Both interventions had the same (null) effect on loss at both scales, and their effect on rank and alignment also carried over.
+- Block types differ in their dynamics (attention V overshoots the most, the norm layer oscillates most under the Muon family), but choosing the optimizer per block by these metrics didn't improve loss in our two tests.
 - All optimizers overshoot their steps through the minimum along the step direction in 59 of 59 measurements.
 - Most best-LR-band indicators don't transfer from the proxy model to the main model. Probe sharpness does transfer for Muon. However, since the best LR stays at 0.01 on both models, we can't yet tell whether the peak tracks the best LR or simply stays at 0.01.
 - Common estimators can be biased by measurement bias. In our case, the sharp rise in sharpness along the update direction during the LR decay phase comes from an estimator bias that scales as 1/LR.
