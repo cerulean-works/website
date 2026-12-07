@@ -28,6 +28,7 @@ import PeakContributionChart from "../../components/optimizer-dynamics/PeakContr
 import TransferChart from "../../components/optimizer-dynamics/TransferChart.astro";
 import VariantChart from "../../components/optimizer-dynamics/VariantChart.astro";
 import ChartRow from "../../components/charts/ChartRow.astro";
+import RiverValleyDiagram from "../../components/optimizer-dynamics/RiverValleyDiagram.astro";
 
 Optimizer dynamics can distinguish optimizers, but mostly can't predict the runs within the same optimizer family, with one candidate exception.
 
@@ -94,15 +95,7 @@ Different optimizers exhibit very different oscillation behavior. The values of 
 
 The river-valley picture comes from a recent study<Sidenote title="Understanding Warmup-Stable-Decay Learning Rates: A River Valley Loss Landscape Perspective" authors="Wen et al." venue="2024" href="https://arxiv.org/abs/2410.05192v3" />: the loss landscape resembles a valley with a river running along its floor, where some directions lower the loss and others raise it.
 
-<figure>
-    <img
-        src="/images/blog/optimizer-dynamics/image-4.png"
-        alt="A schematic loss landscape shaped like a valley with a river running along its floor"
-        loading="lazy"
-        decoding="async"
-    />
-    <figcaption>Adapted from Fig. 1 of arXiv:2606.21514.</figcaption>
-</figure>
+<RiverValleyDiagram />
 
 Two patterns stand out in the oscillation metric.
 
