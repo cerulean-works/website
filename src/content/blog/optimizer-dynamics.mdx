@@ -31,7 +31,7 @@ import ChartRow from "../../components/charts/ChartRow.astro";
 import ChartTabs from "../../components/charts/ChartTabs.astro";
 import RiverValleyDiagram from "../../components/optimizer-dynamics/RiverValleyDiagram.astro";
 
-Optimizer dynamics, the statistics of the gradient and the update logged during training, separate optimizer families clearly but mostly can't rank runs within one family. The one candidate exception is probe sharpness for Muon: it peaks at the best learning rate, 0.01, on both a 174M and a 1B model.
+Optimizer dynamics, the statistics of the gradient and the update, separate optimizer families clearly but mostly can't rank runs within one family. The one candidate exception is probe sharpness for Muon: it peaks at the best learning rate, 0.01, on both a 174M and a 1B model.
 
 - Matrix-based optimizers (Muon, NorMuon, SOAP) reach a weight stable rank of about 111 on the proxy model, against 59 for AdamW and 46 for Sophia, and a lower final loss (2.983–2.985, against 3.015 and 3.052).
 - Every optimizer overshoots: the step passes the minimum along its own direction in 59 of 59 measurements.
