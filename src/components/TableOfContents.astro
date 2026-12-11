@@ -7,7 +7,13 @@ interface Props {
 }
 
 const { headings } = Astro.props;
-const entries = headings.filter((heading) => heading.depth <= 3);
+let section = -1;
+const entries = headings
+    .filter((heading) => heading.depth <= 3)
+    .map((heading, index) => {
+        if (heading.depth === 2) section = index;
+        return { ...heading, section };
+    });
 ---
 
 {/* The rail and the inline block never show together, so only one is exposed. */}
@@ -16,7 +22,10 @@ const entries = headings.filter((heading) => heading.depth <= 3);
         <p class="toc-label">Contents</p>
         <ol class="toc-list">
             {entries.map((heading) => (
-                <li class:list={["toc-item", { "toc-sub": heading.depth === 3 }]}>
+                <li
+                    class:list={["toc-item", { "toc-sub": heading.depth === 3 }]}
+                    data-toc-section={heading.section}
+                >
                     <a href={`#${heading.slug}`} data-toc-link={heading.slug}>
                         {heading.text}
                     </a>
@@ -96,6 +105,16 @@ const entries = headings.filter((heading) => heading.depth <= 3);
         links.forEach((link, index) => {
             if (index === current) link.setAttribute("aria-current", "location");
             else link.removeAttribute("aria-current");
+        });
+        // Subsections stay folded until the reader reaches their section.
+        const section =
+            current >= 0 ? links[current].parentElement!.dataset.tocSection : undefined;
+        links.forEach((link) => {
+            const item = link.parentElement!;
+            if (!item.classList.contains("toc-sub")) return;
+            const open =
+                item.dataset.tocSection === "-1" || item.dataset.tocSection === section;
+            item.classList.toggle("is-open", open);
         });
     }
 
@@ -184,6 +203,38 @@ const entries = headings.filter((heading) => heading.depth <= 3);
 
         .toc-rail .toc-sub a {
             padding-left: 28px;
+        }
+
+        /* Folded subsections: no height, not focusable; unfold in place. */
+        .toc-rail .toc-sub {
+            display: grid;
+            grid-template-rows: 0fr;
+            visibility: hidden;
+            transition:
+                grid-template-rows var(--c-motion-duration) ease,
+                visibility 0s linear var(--c-motion-duration);
+        }
+
+        .toc-rail .toc-sub a {
+            min-height: 0;
+            overflow: hidden;
+            padding-block: 0;
+            transition:
+                color var(--c-motion-duration) ease,
+                border-color var(--c-motion-duration) ease,
+                padding var(--c-motion-duration) ease;
+        }
+
+        .toc-rail .toc-sub.is-open {
+            grid-template-rows: 1fr;
+            visibility: visible;
+            transition:
+                grid-template-rows var(--c-motion-duration) ease,
+                visibility 0s linear 0s;
+        }
+
+        .toc-rail .toc-sub.is-open a {
+            padding-block: 6px;
         }
 
         .toc-rail .toc-list a[aria-current] {
