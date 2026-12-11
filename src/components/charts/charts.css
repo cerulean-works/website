@@ -307,15 +307,27 @@
 }
 
 /*
- * Wide figures: side-by-side comparisons may run past the reading column, but
- * only to the right, since the contents rail holds the left margin. The width
- * is what remains to the viewport edge less the page gutter (the article body
- * starts 26px inside the reading column), capped at 1000px. Clearing floats
- * keeps a margin note above from overlapping the figure.
+ * Wide figures: side-by-side comparisons may run past the reading column,
+ * centered on it, up to 1000px and never closer to the viewport edge than the
+ * page gutter. The contents rail fades out while a wide figure passes it.
+ * Clearing floats keeps a margin note above from overlapping the figure.
  */
 @media (min-width: 960px) {
-    .chart-wide {
-        width: min(1000px, calc(50vw + 334px - var(--c-gutter) - 16px));
-        clear: right;
+    /* Outranks the article's figure reset (`.article-body figure`). */
+    .chart.chart-wide {
+        --chart-wide-width: min(1000px, calc(100vw - 2 * var(--c-gutter)));
+        width: var(--chart-wide-width);
+        margin-inline: calc((100% - var(--chart-wide-width)) / 2);
+        clear: both;
     }
+}
+
+/* One "Show the data" for a row: each chart's table under its own title. */
+.chart-data-part + .chart-data-part {
+    margin-top: 20px;
+}
+
+.chart-data-part-title {
+    margin-top: 12px;
+    color: var(--c-ink);
 }
