@@ -1,0 +1,172 @@
+---
+/**
+ * Shows one of several related charts at a time, so a group of views reads as
+ * one figure instead of a stack that interrupts the text. Each direct child of
+ * the slot is a panel, in the order of `labels`. Without JavaScript every panel
+ * stays visible and the tab row is hidden.
+ */
+import "./charts.css";
+
+interface Props {
+    /** One short label per panel. */
+    labels: string[];
+    /** Names the group for assistive technology. */
+    label: string;
+}
+
+const { labels, label } = Astro.props;
+---
+
+<div class="chart-tabs" data-chart-tabs>
+    <div class="chart-tabs-list" role="tablist" aria-label={label}>
+        {labels.map((text, index) => (
+            <button
+                type="button"
+                role="tab"
+                class="chart-tab"
+                aria-selected={index === 0 ? "true" : "false"}
+                tabindex={index === 0 ? 0 : -1}
+            >
+                {text}
+            </button>
+        ))}
+    </div>
+    <div class="chart-tabs-panels">
+        <slot />
+    </div>
+</div>
+
+<script>
+    let uid = 0;
+
+    for (const group of document.querySelectorAll<HTMLElement>(
+        "[data-chart-tabs]"
+    )) {
+        const tabs = [
+            ...group.querySelectorAll<HTMLButtonElement>(
+                ":scope > .chart-tabs-list > .chart-tab"
+            ),
+        ];
+        const panels = [
+            ...group.querySelector<HTMLElement>(":scope > .chart-tabs-panels")!
+                .children,
+        ].filter(
+            (node) => !["SCRIPT", "STYLE", "LINK"].includes(node.tagName)
+        ) as HTMLElement[];
+        if (tabs.length !== panels.length) continue;
+
+        const id = `chart-tabs-${++uid}`;
+        tabs.forEach((tab, index) => {
+            tab.id = `${id}-tab-${index}`;
+            tab.setAttribute("aria-controls", `${id}-panel-${index}`);
+            panels[index].id = `${id}-panel-${index}`;
+            panels[index].setAttribute("role", "tabpanel");
+            panels[index].setAttribute("aria-labelledby", tab.id);
+        });
+
+        function select(index: number, focus = false) {
+            tabs.forEach((tab, i) => {
+                const active = i === index;
+                tab.setAttribute("aria-selected", String(active));
+                tab.tabIndex = active ? 0 : -1;
+                panels[i].hidden = !active;
+            });
+            if (focus) tabs[index].focus();
+        }
+
+        tabs.forEach((tab, index) => {
+            tab.addEventListener("click", () => select(index));
+            tab.addEventListener("keydown", (event) => {
+                const last = tabs.length - 1;
+                const next = {
+                    ArrowRight: index === last ? 0 : index + 1,
+                    ArrowLeft: index === 0 ? last : index - 1,
+                    Home: 0,
+                    End: last,
+                }[event.key];
+                if (next === undefined) return;
+                event.preventDefault();
+                select(next, true);
+            });
+        });
+
+        select(0);
+        group.classList.add("is-ready");
+    }
+</script>
+
+<style>
+    .chart-tabs {
+        margin-block: 40px;
+    }
+
+    .chart-tabs-list {
+        display: none;
+        gap: 4px 24px;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--c-rule);
+        scrollbar-width: none;
+    }
+
+    .chart-tabs.is-ready .chart-tabs-list {
+        display: flex;
+    }
+
+    .chart-tab {
+        flex: none;
+        margin-bottom: -1px;
+        padding: 8px 0;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: none;
+        color: var(--c-muted);
+        font: 400 14px/1.4 var(--font-ui);
+        cursor: pointer;
+    }
+
+    .chart-tab:hover {
+        color: var(--c-ink);
+    }
+
+    .chart-tab[aria-selected="true"] {
+        border-bottom-color: var(--c-ink);
+        color: var(--c-ink);
+        font-weight: 500;
+    }
+
+    .chart-tab:focus-visible {
+        outline: 2px solid var(--c-focus);
+        outline-offset: 2px;
+    }
+
+    /* Panels sit right under the tab row; the group carries the outer spacing. */
+    .chart-tabs-panels > :global(*) {
+        margin-block: 24px 0;
+    }
+
+    /*
+     * A tab group inside another (views inside Proxy / Main) reads as a
+     * second level: no hairline, smaller labels, closer to the outer row.
+     */
+    .chart-tabs-panels > .chart-tabs {
+        margin-top: 12px;
+    }
+
+    .chart-tabs-panels > .chart-tabs > .chart-tabs-list {
+        gap: 4px 20px;
+        border-bottom: 0;
+    }
+
+    .chart-tabs-panels > .chart-tabs > .chart-tabs-list > .chart-tab {
+        padding: 4px 0;
+        font-size: 13px;
+    }
+
+    .chart-tabs-panels > :global([hidden]) {
+        display: none !important;
+    }
+
+    .chart-tabs:not(.is-ready) .chart-tabs-panels > :global(* + *) {
+        margin-top: 40px;
+    }
+</style>

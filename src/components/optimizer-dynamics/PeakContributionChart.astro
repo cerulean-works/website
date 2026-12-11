@@ -1,0 +1,109 @@
+---
+/**
+ * Where the global probe-sharpness peak comes from: each block group's share
+ * of the update size times its own probe sharpness, stacked per learning rate,
+ * with the embedding's share of the update on a right-hand axis. One tab per
+ * model, Muon and NorMuon side by side.
+ */
+import ChartRow from "../charts/ChartRow.astro";
+import ChartTabs from "../charts/ChartTabs.astro";
+import StackedColumnChart, {
+    type StackedColumn,
+} from "../charts/StackedColumnChart.astro";
+import { MUTED_TONE, niceTicks, type ChartSeries } from "../charts/chart";
+import { formatLr } from "./data";
+import { contributions } from "./figures";
+
+const series: ChartSeries[] = [
+    { key: "attention", label: "attention (q, k, v, o)", color: 1 },
+    { key: "mlp", label: "MLP (gate, up, down)", color: 4 },
+    { key: "embed", label: "embedding (AdamW)", color: 5 },
+    { key: "norm", label: "norm gains (AdamW)", color: 1, tone: MUTED_TONE },
+];
+const share: ChartSeries = {
+    key: "share",
+    label: "embedding share of ‖ΔW‖²",
+    color: 2,
+    shape: "diamond",
+};
+
+const MODELS = [
+    { key: "proxy", label: "Proxy (174M, 6B tokens)" },
+    { key: "main", label: "Main (1B, 1B tokens)" },
+] as const;
+const OPTIMIZERS = [
+    { key: "muon", label: "Muon" },
+    { key: "normuon", label: "NorMuon" },
+] as const;
+
+const panels = MODELS.map((model) => {
+    const peak = Math.max(
+        ...OPTIMIZERS.flatMap(({ key }) =>
+            contributions[model.key][key].rows.map((row) => row.global)
+        )
+    );
+    const { domain, ticks } = niceTicks(0, peak * 1.05, 4);
+    return {
+        label: model.label,
+        charts: OPTIMIZERS.map(({ key, label }) => {
+            const data = contributions[model.key][key];
+            const peakIndex = data.rows.reduce(
+                (best, row, i, rows) =>
+                    row.global > rows[best].global ? i : best,
+                0
+            );
+            const columns: StackedColumn[] = data.rows.map((row, i) => ({
+                label: `${formatLr(data.lrs[i])}${data.lrs[i] === data.best ? " ★" : ""}`,
+                values: {
+                    attention: row.attention,
+                    mlp: row.mlp,
+                    embed: row.embed,
+                    norm: row.norm,
+                },
+                total: row.global,
+                emphasis: data.lrs[i] === data.best,
+            }));
+            return {
+                title: `${label}, ${model.key} model`,
+                caption: `The peak of global probe sharpness is at LR ${formatLr(data.lrs[peakIndex])}; the best learning rate (★) is ${formatLr(data.best)}.`,
+                columns,
+                domain,
+                ticks,
+                overlay: {
+                    series: share,
+                    values: data.rows.map((row) => row.embedShare),
+                    domain: [0, 1] as [number, number],
+                    ticks: [0, 0.25, 0.5, 0.75, 1],
+                    format: "percent" as const,
+                    axisLabel: "embedding share",
+                },
+            };
+        }),
+    };
+});
+---
+
+<ChartTabs
+    labels={panels.map((panel) => panel.label)}
+    label="Contributions to global probe sharpness"
+>
+    {panels.map((panel) => (
+        <ChartRow>
+            {panel.charts.map((chart) => (
+                <StackedColumnChart
+                    title={chart.title}
+                    caption={chart.caption}
+                    series={series}
+                    columns={chart.columns}
+                    domain={chart.domain}
+                    ticks={chart.ticks}
+                    format="sci"
+                    yLabel="contribution to probe sharpness"
+                    xLabel="peak LR"
+                    totalLabel="global probe sharpness"
+                    overlay={chart.overlay}
+                />
+            ))}
+        </ChartRow>
+    ))}
+</ChartTabs>

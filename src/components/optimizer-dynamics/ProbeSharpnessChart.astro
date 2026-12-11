@@ -1,0 +1,124 @@
+---
+/**
+ * Noise-free probe sharpness across the Muon and NorMuon learning-rate sweeps,
+ * one tab per optimizer. Each tab sets two views side by side: the probe
+ * sharpness over training per LR, and the stable-phase medians of the probe
+ * and the batch-noise estimate against the LR. `model="main"` shows the 1B runs.
+ */
+import ChartRow from "../charts/ChartRow.astro";
+import ChartTabs from "../charts/ChartTabs.astro";
+import LineChart from "../charts/LineChart.astro";
+import { MUTED_TONE } from "../charts/chart";
+import { formatLr } from "./data";
+import { mainProbeSweeps, probeVsLr, proxySweeps } from "./figures";
+import {
+    MAIN_STEPS,
+    PROXY_STEPS,
+    fitAxis,
+    stepTicks,
+    sweepSeries,
+    windowBand,
+} from "./sweep";
+
+interface Props {
+    model?: "proxy" | "main";
+}
+
+const { model = "proxy" } = Astro.props;
+const main = model === "main";
+const steps = main ? MAIN_STEPS : PROXY_STEPS;
+const scaleText = main ? "main model, 1B tokens" : "proxy model, 6B tokens";
+const OPTIMIZERS = [
+    { key: "normuon", label: "NorMuon" },
+    { key: "muon", label: "Muon" },
+] as const;
+
+const tabs = OPTIMIZERS.map(({ key, label }) => {
+    const source = main
+        ? mainProbeSweeps[key]
+        : {
+              ...proxySweeps[key],
+              ...proxySweeps[key].metrics["probe_sharpness/global"],
+          };
+    const overTraining = fitAxis(source.lines, true);
+    const byLr = probeVsLr[model][key];
+    const lrAxis = fitAxis([byLr.noisy, byLr.probe], true);
+    const lrText = byLr.lrs.map(formatLr);
+    return {
+        label,
+        overTraining: {
+            title: `${label}: probe sharpness over training`,
+            caption: `The ${scaleText}. One line per peak learning rate, faint for the lowest and full color for the highest; the bold line (★) has the lowest final eval loss, given in brackets. The shaded band is the stable window. Lines are smoothed over 5 logged points.`,
+            series: sweepSeries(
+                source.lrs,
+                source.loss,
+                source.best,
+                source.lines
+            ),
+            x: source.x,
+            xDomain: [0, steps] as [number, number],
+            xTicks: stepTicks(steps),
+            xLabel: "step",
+            yDomain: overTraining.domain,
+            yTicks: overTraining.ticks,
+            yScale: "log" as const,
+            yLabel: "probe sharpness (log)",
+            format: "sci" as const,
+            bands: [windowBand("stable", steps)],
+            tableEvery: main ? 5 : 10,
+        },
+        byLr: {
+            title: `${label}: sharpness vs. learning rate (stable phase)`,
+            caption: `Stable-phase medians. The batch-noise estimate (dashed) sits far above the noise-free probe. The marker is the learning rate with the lowest final loss.`,
+            series: [
+                {
+                    key: "noisy",
+                    label: "batch-noise estimate",
+                    color: 1 as const,
+                    tone: MUTED_TONE,
+                    shape: "square" as const,
+                    dashed: true,
+                    values: byLr.noisy,
+                },
+                {
+                    key: "probe",
+                    label: "noise-free probe",
+                    color: 1 as const,
+                    shape: "dot" as const,
+                    values: byLr.probe,
+                },
+            ],
+            x: byLr.lrs,
+            xScale: "log" as const,
+            xDomain: [
+                byLr.lrs[0] / 1.25,
+                byLr.lrs[byLr.lrs.length - 1] * 1.25,
+            ] as [number, number],
+            xTicks: byLr.lrs,
+            xTickText: lrText,
+            xText: lrText,
+            xLabel: "peak LR",
+            yDomain: lrAxis.domain,
+            yTicks: lrAxis.ticks,
+            yScale: "log" as const,
+            yLabel: "stable-phase median (log)",
+            format: "sci" as const,
+            points: true,
+            markers: [{ x: source.best, label: "best LR" }],
+            tableEvery: 1,
+        },
+    };
+});
+---
+
+<ChartTabs
+    labels={tabs.map((tab) => tab.label)}
+    label={`Probe sharpness, ${scaleText}`}
+>
+    {tabs.map((tab) => (
+        <ChartRow>
+            <LineChart {...tab.overTraining} />
+            <LineChart {...tab.byLr} />
+        </ChartRow>
+    ))}
+</ChartTabs>

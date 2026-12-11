@@ -1,0 +1,489 @@
+---
+/**
+ * Stacked columns over ordered categories, such as each block group's share of
+ * a total across a learning-rate sweep. An optional dot marks the measured
+ * total per column, and an optional line on a right-hand axis overlays a
+ * second quantity. Hovering, tapping or focusing a column shows every value.
+ */
+import ChartFrame from "./ChartFrame.astro";
+import {
+    formatTick,
+    formatValue,
+    markClasses,
+    scale,
+    seriesStyle,
+    type ChartFormat,
+    type ChartSeries,
+} from "./chart";
+
+export interface StackedColumn {
+    label: string;
+    /** Segment heights keyed by series, stacked bottom to top in series order. */
+    values: Record<string, number>;
+    /** The measured total, drawn as a dot. */
+    total?: number;
+    /** Set the label in the ink color, such as for the best learning rate. */
+    emphasis?: boolean;
+}
+
+interface Overlay {
+    series: ChartSeries;
+    values: number[];
+    domain: [number, number];
+    ticks: number[];
+    format: ChartFormat;
+    axisLabel: string;
+}
+
+interface Props {
+    title: string;
+    caption?: string;
+    series: ChartSeries[];
+    columns: StackedColumn[];
+    domain: [number, number];
+    ticks: number[];
+    format: ChartFormat;
+    yLabel: string;
+    xLabel: string;
+    /** Legend and table label for the total dot. */
+    totalLabel?: string;
+    overlay?: Overlay;
+    height?: number;
+}
+
+const {
+    title,
+    caption,
+    series,
+    columns,
+    domain,
+    ticks,
+    format,
+    yLabel,
+    xLabel,
+    totalLabel = "total",
+    overlay,
+    height = 240,
+} = Astro.props;
+
+const toY = scale(domain);
+const toOverlay = overlay ? scale(overlay.domain) : undefined;
+const pct = (value: number) => `${value.toFixed(2)}%`;
+const centerOf = (index: number) => ((index + 0.5) / columns.length) * 100;
+const hasTotal = columns.some((column) => column.total !== undefined);
+
+const totalSeries: ChartSeries = {
+    key: "total",
+    label: totalLabel,
+    color: 1,
+    shape: "dot",
+    tone: "var(--c-ink)",
+};
+const legend = [
+    ...series,
+    ...(hasTotal ? [totalSeries] : []),
+    ...(overlay ? [overlay.series] : []),
+];
+
+const table = {
+    head: [
+        xLabel,
+        ...series.map((entry) => entry.label),
+        ...(hasTotal ? [totalLabel] : []),
+        ...(overlay ? [overlay.series.label] : []),
+    ],
+    rows: columns.map((column, index) =>
+        [column.label].concat(
+            series.map((entry) =>
+                formatValue(column.values[entry.key] ?? 0, format)
+            ),
+            hasTotal
+                ? [
+                      column.total === undefined
+                          ? "—"
+                          : formatValue(column.total, format),
+                  ]
+                : [],
+            overlay ? [formatValue(overlay.values[index], overlay.format)] : []
+        )
+    ),
+};
+
+function stack(column: StackedColumn) {
+    let base = 0;
+    return series.map((entry) => {
+        const value = column.values[entry.key] ?? 0;
+        const segment = { entry, from: base, to: base + value };
+        base += value;
+        return segment;
+    });
+}
+
+const overlayPoints = overlay
+    ? overlay.values
+          .map(
+              (value, index) =>
+                  `${(centerOf(index) * 10).toFixed(1)},${(1000 - toOverlay!(value) * 10).toFixed(1)}`
+          )
+          .join(" ")
+    : "";
+---
+
+<ChartFrame title={title} caption={caption} series={legend} table={table}>
+    <div class="stack-chart">
+        <div class="stack-axis-labels">
+            <p>{yLabel}</p>
+            {overlay && <p>{overlay.axisLabel}</p>}
+        </div>
+        <div class:list={["stack-body", { "stack-has-overlay": overlay }]}>
+            <div
+                class="stack-y-ticks"
+                aria-hidden="true"
+                style={{ height: `${height}px` }}
+            >
+                {ticks.map((tick) => (
+                    <span style={{ bottom: pct(toY(tick)) }}>
+                        {formatTick(tick, format)}
+                    </span>
+                ))}
+            </div>
+            <div class="stack-plot" style={{ height: `${height}px` }}>
+                {ticks.map((tick) => (
+                    <span
+                        class="stack-grid"
+                        style={{ bottom: pct(toY(tick)) }}
+                    />
+                ))}
+                {columns.map((column, index) => (
+                    <div
+                        class="stack-column"
+                        style={{
+                            left: pct((index / columns.length) * 100),
+                            width: pct(100 / columns.length),
+                        }}
+                        tabindex="0"
+                        aria-label={`${column.label}: ${series
+                            .map(
+                                (entry) =>
+                                    `${entry.label} ${formatValue(column.values[entry.key] ?? 0, format)}`
+                            )
+                            .join(", ")}`}
+                    >
+                        <span class="stack-bar">
+                            {stack(column).map(({ entry, from, to }) => (
+                                <span
+                                    class:list={[
+                                        "stack-segment",
+                                        `chart-c${entry.color}`,
+                                    ]}
+                                    style={{
+                                        ...seriesStyle(entry),
+                                        bottom: pct(toY(from)),
+                                        height: pct(toY(to) - toY(from)),
+                                    }}
+                                />
+                            ))}
+                        </span>
+                        {column.total !== undefined && (
+                            <span
+                                class:list={[
+                                    ...markClasses(totalSeries),
+                                    "stack-total",
+                                ]}
+                                style={{
+                                    ...seriesStyle(totalSeries),
+                                    top: pct(100 - toY(column.total)),
+                                }}
+                            />
+                        )}
+                        <span
+                            class:list={[
+                                "chart-tip",
+                                "stack-tip",
+                                index >= columns.length / 2
+                                    ? "stack-tip-end"
+                                    : "stack-tip-start",
+                            ]}
+                        >
+                            <strong>
+                                {xLabel} {column.label}
+                            </strong>
+                            {[...series].reverse().map((entry) => (
+                                <span class="chart-tip-line">
+                                    <span
+                                        class:list={markClasses({
+                                            ...entry,
+                                            shape: "square",
+                                        })}
+                                        style={seriesStyle(entry)}
+                                    />
+                                    <span>{entry.label}</span>
+                                    <span class="chart-tip-value">
+                                        {formatValue(
+                                            column.values[entry.key] ?? 0,
+                                            format
+                                        )}
+                                    </span>
+                                </span>
+                            ))}
+                            {column.total !== undefined && (
+                                <span class="chart-tip-line">
+                                    <span
+                                        class:list={markClasses(totalSeries)}
+                                        style={seriesStyle(totalSeries)}
+                                    />
+                                    <span>{totalLabel}</span>
+                                    <span class="chart-tip-value">
+                                        {formatValue(column.total, format)}
+                                    </span>
+                                </span>
+                            )}
+                            {overlay && (
+                                <span class="chart-tip-line">
+                                    <span
+                                        class:list={markClasses(overlay.series)}
+                                        style={seriesStyle(overlay.series)}
+                                    />
+                                    <span>{overlay.series.label}</span>
+                                    <span class="chart-tip-value">
+                                        {formatValue(
+                                            overlay.values[index],
+                                            overlay.format
+                                        )}
+                                    </span>
+                                </span>
+                            )}
+                        </span>
+                    </div>
+                ))}
+                {overlay && (
+                    <>
+                        <svg
+                            viewBox="0 0 1000 1000"
+                            preserveAspectRatio="none"
+                            aria-hidden="true"
+                        >
+                            <polyline
+                                class={`chart-c${overlay.series.color}`}
+                                style={seriesStyle(overlay.series)}
+                                points={overlayPoints}
+                            />
+                        </svg>
+                        {overlay.values.map((value, index) => (
+                            <span
+                                class:list={[
+                                    ...markClasses(overlay.series),
+                                    "stack-overlay-mark",
+                                ]}
+                                style={{
+                                    ...seriesStyle(overlay.series),
+                                    left: pct(centerOf(index)),
+                                    top: pct(100 - toOverlay!(value)),
+                                }}
+                                aria-hidden="true"
+                            />
+                        ))}
+                    </>
+                )}
+            </div>
+            {overlay && (
+                <div
+                    class="stack-y-ticks stack-y-ticks-right"
+                    aria-hidden="true"
+                    style={{ height: `${height}px` }}
+                >
+                    {overlay.ticks.map((tick) => (
+                        <span style={{ bottom: pct(toOverlay!(tick)) }}>
+                            {formatTick(tick, overlay.format)}
+                        </span>
+                    ))}
+                </div>
+            )}
+            <span />
+            <div class="stack-x-labels" aria-hidden="true">
+                {columns.map((column, index) => (
+                    <span
+                        class:list={{ "stack-x-emphasis": column.emphasis }}
+                        style={{ left: pct(centerOf(index)) }}
+                    >
+                        {column.label}
+                    </span>
+                ))}
+            </div>
+            {overlay && <span />}
+            <span />
+            <p class="chart-axis-label">{xLabel}</p>
+        </div>
+    </div>
+</ChartFrame>
+
+<style>
+    .stack-chart {
+        margin-top: 20px;
+        container-type: inline-size;
+    }
+
+    .stack-axis-labels {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 8px;
+        color: var(--c-muted);
+        font-size: 13px;
+    }
+
+    .stack-body {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 10px;
+    }
+
+    .stack-body.stack-has-overlay {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .stack-y-ticks {
+        position: relative;
+        min-width: 3.6em;
+    }
+
+    .stack-y-ticks span {
+        position: absolute;
+        right: 0;
+        transform: translateY(50%);
+        color: var(--c-muted);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .stack-y-ticks-right {
+        min-width: 2.8em;
+    }
+
+    .stack-y-ticks-right span {
+        right: auto;
+        left: 0;
+    }
+
+    .stack-plot {
+        position: relative;
+    }
+
+    .stack-grid {
+        position: absolute;
+        inset-inline: 0;
+        height: 1px;
+        background: var(--c-rule);
+    }
+
+    .stack-column {
+        position: absolute;
+        inset-block: 0;
+        outline: none;
+    }
+
+    .stack-column:focus-visible {
+        outline: 2px solid var(--c-focus);
+        outline-offset: 2px;
+    }
+
+    .stack-bar {
+        position: absolute;
+        inset-block: 0;
+        left: 20%;
+        right: 20%;
+    }
+
+    .stack-segment {
+        position: absolute;
+        inset-inline: 0;
+        background: var(--chart-color);
+        box-shadow: 0 1px 0 var(--chart-surface);
+    }
+
+    .stack-column:is(:hover, :focus) .stack-segment {
+        filter: brightness(1.08);
+    }
+
+    .stack-total {
+        left: 50%;
+        z-index: 1;
+    }
+
+    .stack-tip {
+        bottom: calc(100% + 8px);
+    }
+
+    .stack-tip-start {
+        left: 20%;
+    }
+
+    .stack-tip-end {
+        right: 20%;
+    }
+
+    .stack-column:is(:hover, :focus) .stack-tip {
+        opacity: 1;
+        z-index: 3;
+    }
+
+    svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    polyline {
+        fill: none;
+        stroke: var(--chart-color);
+        stroke-width: 2px;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+    }
+
+    .stack-overlay-mark {
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .stack-x-labels {
+        position: relative;
+        height: 22px;
+    }
+
+    .stack-x-labels span {
+        position: absolute;
+        top: 6px;
+        transform: translateX(-50%);
+        color: var(--c-muted);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    /* Narrow plots: slant the labels so long learning rates do not collide. */
+    @container (max-width: 520px) {
+        .stack-x-labels {
+            height: 46px;
+        }
+
+        .stack-x-labels span {
+            transform: translateX(-100%) rotate(-40deg);
+            transform-origin: right top;
+            font-size: 12px;
+        }
+    }
+
+    .stack-x-labels .stack-x-emphasis {
+        color: var(--c-ink);
+        font-weight: 500;
+    }
+
+    .chart-axis-label {
+        margin-top: 4px;
+    }
+</style>

@@ -23,11 +23,21 @@
     --chart-5: #b58e48;
 }
 
-.chart-c1 { --chart-color: var(--chart-1); }
-.chart-c2 { --chart-color: var(--chart-2); }
-.chart-c3 { --chart-color: var(--chart-3); }
-.chart-c4 { --chart-color: var(--chart-4); }
-.chart-c5 { --chart-color: var(--chart-5); }
+.chart-c1 {
+    --chart-color: var(--chart-1);
+}
+.chart-c2 {
+    --chart-color: var(--chart-2);
+}
+.chart-c3 {
+    --chart-color: var(--chart-3);
+}
+.chart-c4 {
+    --chart-color: var(--chart-4);
+}
+.chart-c5 {
+    --chart-color: var(--chart-5);
+}
 
 .chart-title {
     font: 500 16px/1.4 var(--font-ui);
@@ -294,4 +304,30 @@
     .chart-tip {
         transition: none;
     }
+}
+
+/*
+ * Wide figures: side-by-side comparisons may run past the reading column,
+ * centered on it, up to 1000px and never closer to the viewport edge than the
+ * page gutter. The contents rail fades out while a wide figure passes it.
+ * Clearing floats keeps a margin note above from overlapping the figure.
+ */
+@media (min-width: 960px) {
+    /* Outranks the article's figure reset (`.article-body figure`). */
+    .chart.chart-wide {
+        --chart-wide-width: min(1000px, calc(100vw - 2 * var(--c-gutter)));
+        width: var(--chart-wide-width);
+        margin-inline: calc((100% - var(--chart-wide-width)) / 2);
+        clear: both;
+    }
+}
+
+/* One "Show the data" for a row: each chart's table under its own title. */
+.chart-data-part + .chart-data-part {
+    margin-top: 20px;
+}
+
+.chart-data-part-title {
+    margin-top: 12px;
+    color: var(--c-ink);
 }

@@ -1,0 +1,116 @@
+---
+/**
+ * Do the proxy best-LR indicators transfer to the main model? One tab per
+ * optimizer; each indicator is a small panel of its window statistic divided
+ * by the value at that sweep's best LR, against log₂(LR / best LR), so both
+ * models meet at (0, 1). Proxy dashed and muted, main in the slot color.
+ */
+import ChartRow from "../charts/ChartRow.astro";
+import ChartTabs from "../charts/ChartTabs.astro";
+import LineChart from "../charts/LineChart.astro";
+import { MUTED_TONE, niceTicks, type ChartSeries } from "../charts/chart";
+import { transferSweeps, type Verdict } from "./data";
+
+const VERDICT: Record<Verdict, string> = {
+    transfers: "✓ transfers to the main model",
+    near: "≈ main extremum near, not on, the best LR",
+    rejected: "✗ does not transfer",
+};
+
+const legend: ChartSeries[] = [
+    {
+        key: "proxy",
+        label: "proxy 174M (6B tokens)",
+        color: 1,
+        tone: MUTED_TONE,
+        dashed: true,
+    },
+    { key: "main", label: "main 1B (1B tokens)", color: 1 },
+];
+
+const key = (v: number) => Math.round(v * 100) / 100;
+
+const tabs = transferSweeps.map((sweep) => {
+    const proxyX = sweep.proxyLrs.map((lr) => Math.log2(lr / sweep.proxyBest));
+    const mainX = sweep.mainLrs.map((lr) => Math.log2(lr / sweep.mainBest));
+    // Shared x: the union of both sweeps' positions, rounded to merge near-equal ones.
+    const x = [...new Set([...proxyX, ...mainX].map(key))].toSorted(
+        (a, b) => a - b
+    );
+    const lo = Math.floor(x[0]);
+    const hi = Math.ceil(x[x.length - 1]);
+    const xTicks = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+    const align = (xs: number[], values: (number | null)[], best: number) => {
+        const at = new Map(xs.map((v, i) => [key(v), values[i]]));
+        return x.map((v) => {
+            const value = at.get(v);
+            return value === undefined || value === null ? null : value / best;
+        });
+    };
+    return {
+        label: sweep.optimizer,
+        charts: sweep.indicators.map((indicator) => {
+            const proxyBest =
+                indicator.proxy[sweep.proxyLrs.indexOf(sweep.proxyBest)];
+            const mainBest =
+                indicator.main[sweep.mainLrs.indexOf(sweep.mainBest)]!;
+            const proxy = align(proxyX, indicator.proxy, proxyBest);
+            const main = align(mainX, indicator.main, mainBest);
+            const values = [...proxy, ...main].filter(
+                (v): v is number => v !== null
+            );
+            const axis = niceTicks(Math.min(...values), Math.max(...values), 4);
+            return {
+                title: `${indicator.metric} (${indicator.window})`,
+                caption: VERDICT[indicator.verdict],
+                series: [
+                    { ...legend[0], shape: "square" as const, values: proxy },
+                    { ...legend[1], shape: "dot" as const, values: main },
+                ],
+                x,
+                xTicks,
+                xDomain: [lo - 0.25, hi + 0.25] as [number, number],
+                yDomain: axis.domain,
+                yTicks: axis.ticks,
+            };
+        }),
+    };
+});
+---
+
+<ChartTabs
+    labels={tabs.map((tab) => tab.label)}
+    label="Best-LR indicators on the proxy and main models"
+>
+    {tabs.map((tab) => (
+        <ChartRow
+            columns={3}
+            title={`${tab.label}: indicator value relative to the best learning rate`}
+            legend={legend}
+            caption="Each indicator's window statistic divided by its value at the sweep's best learning rate (lowest final loss), against how many doublings the learning rate sits from that best. Both models meet at (0, 1), marked by the vertical line. An indicator transfers if the main model's line also peaks or bottoms out at 0. Diverged runs are left out."
+        >
+            {tab.charts.map((chart) => (
+                <LineChart
+                    title={chart.title}
+                    caption={chart.caption}
+                    series={chart.series}
+                    x={chart.x}
+                    xDomain={chart.xDomain}
+                    xTicks={chart.xTicks}
+                    xLabel="log₂(LR / best LR)"
+                    xFormat={2}
+                    yDomain={chart.yDomain}
+                    yTicks={chart.yTicks}
+                    yLabel="value ÷ value at best LR"
+                    format={2}
+                    markers={[{ x: 0, label: "best" }]}
+                    points
+                    connect
+                    legend={false}
+                    height={170}
+                    tableEvery={1}
+                />
+            ))}
+        </ChartRow>
+    ))}
+</ChartTabs>
