@@ -58,9 +58,29 @@ const entries = headings.filter((heading) => heading.depth <= 3);
         .map((link) => document.getElementById(link.dataset.tocLink!))
         .filter((el): el is HTMLElement => el !== null);
 
+    // Fade the rail while a wide figure runs under it.
+    const rail = document.querySelector<HTMLElement>(".toc-rail");
+    const railInner = rail?.querySelector<HTMLElement>(".toc-rail-inner");
+    const wideFigures = [...document.querySelectorAll<HTMLElement>(".chart-wide")];
+
+    function updateFade() {
+        if (!rail || !railInner || !wideFigures.length) return;
+        const box = railInner.getBoundingClientRect();
+        const covered = wideFigures.some((figure) => {
+            const rect = figure.getBoundingClientRect();
+            return (
+                rect.left < box.right &&
+                rect.top < box.bottom &&
+                rect.bottom > box.top
+            );
+        });
+        rail.classList.toggle("is-covered", covered);
+    }
+
     let frame = 0;
     function update() {
         frame = 0;
+        updateFade();
         const line = window.innerHeight * 0.3;
         let current = -1;
         targets.forEach((target, index) => {
@@ -79,7 +99,7 @@ const entries = headings.filter((heading) => heading.depth <= 3);
         });
     }
 
-    if (targets.length) {
+    if (targets.length || wideFigures.length) {
         const schedule = () => {
             if (!frame) frame = requestAnimationFrame(update);
         };
@@ -138,8 +158,19 @@ const entries = headings.filter((heading) => heading.depth <= 3);
         }
 
         .toc-rail-inner {
+            transition:
+                opacity var(--c-motion-duration) ease,
+                visibility 0s linear 0s;
             position: sticky;
             top: calc(var(--c-header-height) + 40px);
+        }
+
+        .toc-rail.is-covered .toc-rail-inner {
+            opacity: 0;
+            visibility: hidden;
+            transition:
+                opacity var(--c-motion-duration) ease,
+                visibility 0s linear var(--c-motion-duration);
         }
 
         .toc-rail .toc-label {

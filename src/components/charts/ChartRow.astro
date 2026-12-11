@@ -1,9 +1,9 @@
 ---
 /**
  * Places related charts side by side for direct comparison. A row may run
- * past the reading column into the right margin (never the left, where the
- * contents rail sits) and stacks into one column on narrow screens. An
- * optional title, shared legend and caption describe the row as one figure.
+ * past the reading column, centered on it, and stacks into one column on
+ * narrow screens. An optional title, shared legend and caption describe the
+ * row as one figure, and one "Show the data" holds every chart's table.
  */
 import { markClasses, seriesStyle, type ChartSeries } from "./chart";
 import "./charts.css";
@@ -69,7 +69,38 @@ const {
         <slot />
     </div>
     {caption && <figcaption>{caption}</figcaption>}
+    <details class="chart-data chart-row-data" hidden>
+        <summary>Show the data</summary>
+    </details>
 </figure>
+
+<script>
+    // Gather each chart's table into the row's single disclosure. Without
+    // JavaScript every chart keeps its own.
+    for (const row of document.querySelectorAll<HTMLElement>(".chart-row-group")) {
+        const shared = row.querySelector<HTMLDetailsElement>(":scope > .chart-row-data");
+        if (!shared) continue;
+        const charts = row.querySelectorAll<HTMLElement>(":scope > .chart-row-grid > .chart");
+        for (const chart of charts) {
+            const own = chart.querySelector<HTMLDetailsElement>(":scope > .chart-data");
+            const scroll = own?.querySelector(".chart-data-scroll");
+            if (!own || !scroll) continue;
+            const part = document.createElement("div");
+            part.className = "chart-data-part";
+            const title = chart.querySelector(":scope > .chart-title")?.textContent?.trim();
+            if (title) {
+                const heading = document.createElement("p");
+                heading.className = "chart-data-part-title";
+                heading.textContent = title;
+                part.append(heading);
+            }
+            part.append(scroll);
+            shared.append(part);
+            own.remove();
+        }
+        if (shared.querySelector(".chart-data-part")) shared.hidden = false;
+    }
+</script>
 
 <style>
     .chart-row-grid {
