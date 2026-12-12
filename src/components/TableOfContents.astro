@@ -107,6 +107,9 @@ const entries = headings
             else link.removeAttribute("aria-current");
         });
         // Subsections stay folded until the reader reaches their section.
+        // While the panel is open, they only unfold: folding would shorten
+        // the list under the pointer and close the panel it just jumped from.
+        const held = railInner?.matches(":hover, :has(:focus-visible)") ?? false;
         const section =
             current >= 0 ? links[current].parentElement!.dataset.tocSection : undefined;
         links.forEach((link) => {
@@ -114,7 +117,7 @@ const entries = headings
             if (!item.classList.contains("toc-sub")) return;
             const open =
                 item.dataset.tocSection === "-1" || item.dataset.tocSection === section;
-            item.classList.toggle("is-open", open);
+            if (open || !held) item.classList.toggle("is-open", open);
         });
     }
 
@@ -124,6 +127,9 @@ const entries = headings
         };
         window.addEventListener("scroll", schedule, { passive: true });
         window.addEventListener("resize", schedule);
+        // Catch up on folds held back while the panel was open.
+        railInner?.addEventListener("mouseleave", schedule);
+        railInner?.addEventListener("focusout", schedule);
         update();
     }
 
@@ -192,17 +198,87 @@ const entries = headings
                 visibility 0s linear var(--c-motion-duration);
         }
 
+        /*
+         * Collapsed, the rail is a column of short dashes, one per entry, with
+         * the section being read in ink. Hovering it, or tabbing into it,
+         * opens the full list in place as a panel.
+         */
+        .toc-rail-inner {
+            z-index: 3;
+            box-sizing: border-box;
+            width: 40px;
+            margin-left: auto;
+            padding: 8px 12px;
+            border: 1px solid transparent;
+            background: transparent;
+        }
+
         .toc-rail .toc-label {
-            margin-bottom: 12px;
+            display: none;
+            margin-bottom: 8px;
         }
 
         .toc-rail .toc-list a {
-            padding: 6px 0 6px 14px;
-            border-left: 1px solid var(--c-rule);
+            position: relative;
+            padding: 5px 0;
+            overflow: hidden;
+            color: transparent;
+            font-size: 0;
+            line-height: 0;
+            white-space: nowrap;
         }
 
-        .toc-rail .toc-sub a {
-            padding-left: 28px;
+        .toc-rail .toc-list a::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: 0;
+            width: 16px;
+            height: 2px;
+            margin-top: -1px;
+            border-radius: 1px;
+            background: var(--c-rule);
+            transition: background-color var(--c-motion-duration) ease;
+        }
+
+        .toc-rail .toc-sub a::before {
+            width: 10px;
+        }
+
+        .toc-rail .toc-list a[aria-current]::before {
+            background: var(--c-ink);
+        }
+
+        .toc-rail-inner:is(:hover, :has(:focus-visible)) {
+            width: 200px;
+            padding: 12px 16px;
+            border-color: var(--c-rule);
+            background: var(--c-paper);
+        }
+
+        .toc-rail-inner:is(:hover, :has(:focus-visible)) .toc-label {
+            display: block;
+        }
+
+        .toc-rail-inner:is(:hover, :has(:focus-visible)) .toc-list a {
+            padding-block: 6px;
+            color: var(--c-muted);
+            font-size: 14px;
+            line-height: 1.4;
+            white-space: normal;
+        }
+
+        .toc-rail-inner:is(:hover, :has(:focus-visible)) .toc-list a::before {
+            display: none;
+        }
+
+        .toc-rail-inner:is(:hover, :has(:focus-visible)) .toc-list a:hover,
+        .toc-rail-inner:is(:hover, :has(:focus-visible)) .toc-list a[aria-current] {
+            color: var(--c-ink);
+        }
+
+        .toc-rail-inner:is(:hover, :has(:focus-visible)) .toc-sub a {
+            padding-left: 14px;
         }
 
         /* Folded subsections: no height, not focusable; unfold in place. */
@@ -217,12 +293,10 @@ const entries = headings
 
         .toc-rail .toc-sub a {
             min-height: 0;
-            overflow: hidden;
-            padding-block: 0;
-            transition:
-                color var(--c-motion-duration) ease,
-                border-color var(--c-motion-duration) ease,
-                padding var(--c-motion-duration) ease;
+        }
+
+        .toc-rail .toc-sub:not(.is-open) a {
+            padding-block: 0 !important;
         }
 
         .toc-rail .toc-sub.is-open {
@@ -231,14 +305,6 @@ const entries = headings
             transition:
                 grid-template-rows var(--c-motion-duration) ease,
                 visibility 0s linear 0s;
-        }
-
-        .toc-rail .toc-sub.is-open a {
-            padding-block: 6px;
-        }
-
-        .toc-rail .toc-list a[aria-current] {
-            border-left-color: var(--c-ink);
         }
 
         .toc-inline {
