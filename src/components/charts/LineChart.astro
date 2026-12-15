@@ -3,13 +3,17 @@
  * Lines over a shared x axis, such as a metric over training steps. The plot
  * is an SVG stretched to the box with 2px non-scaling strokes; ticks and labels
  * are HTML so they stay legible at any width. Hovering, tapping or using the
- * arrow keys moves a crosshair with every series' value.
+ * arrow keys moves a crosshair with every series' value. Either axis can be
+ * log10; shaded bands mark windows such as a training phase.
  */
 import ChartFrame from "./ChartFrame.astro";
 import {
     formatTick,
     formatValue,
+    logScale,
+    markClasses,
     scale,
+    seriesStyle,
     type ChartFormat,
     type ChartSeries,
 } from "./chart";
@@ -34,7 +38,21 @@ interface Props {
     yLabel: string;
     format: ChartFormat;
     /** Vertical reference lines, such as the start of the decay. */
-    markers?: { x: number; label: string }[];
+    markers?: { x: number; label: string; dotted?: boolean }[];
+    /** Shaded x ranges, such as the window a statistic is taken over. */
+    bands?: { from: number; to: number; label: string }[];
+    xScale?: "linear" | "log";
+    yScale?: "linear" | "log";
+    /** Text for each x in tooltips and the table, overriding xFormat. */
+    xText?: string[];
+    /** Text for each x tick, overriding xFormat. */
+    xTickText?: string[];
+    /** Draw a mark at every value, for sparse x such as a learning-rate sweep. */
+    points?: boolean;
+    /** Bridge nulls instead of leaving a gap, for series on different x. */
+    connect?: boolean;
+    /** Hide the legend when a surrounding group already shows it. */
+    legend?: boolean;
     /** Plot height in px. */
     height?: number;
     /** Table rows: every nth x. Defaults to about a dozen rows. */
@@ -55,20 +73,34 @@ const {
     yLabel,
     format,
     markers = [],
+    bands = [],
+    xScale = "linear",
+    yScale = "linear",
+    xText,
+    xTickText,
+    points = false,
+    connect = false,
+    legend = true,
     height = 260,
     tableEvery = Math.max(1, Math.ceil(x.length / 12)),
 } = Astro.props;
 
-const toX = scale(xDomain);
-const toY = scale(yDomain);
+const toX = xScale === "log" ? logScale(xDomain) : scale(xDomain);
+const toY = yScale === "log" ? logScale(yDomain) : scale(yDomain);
 const pct = (value: number) => `${value.toFixed(2)}%`;
+const xLabelOf = (index: number) =>
+    xText?.[index] ?? formatValue(x[index], xFormat);
+// A log axis cannot place zero or negative values.
+const usable = (value: number | null): value is number =>
+    value !== null && (yScale !== "log" || value > 0);
 
 // Split each series at nulls so gaps stay gaps; coordinates are 0–1000.
 function segments(values: (number | null)[]) {
     const runs: string[] = [];
     let run: string[] = [];
     values.forEach((value, index) => {
-        if (value === null) {
+        if (!usable(value)) {
+            if (connect) return;
             if (run.length) runs.push(run.join(" "));
             run = [];
             return;
@@ -85,9 +117,11 @@ const table = {
     head: [xLabel, ...series.map((entry) => entry.label)],
     rows: x
         .map((value, index) => ({ value, index }))
-        .filter(({ index }) => index % tableEvery === 0 || index === x.length - 1)
-        .map(({ value, index }) => [
-            formatValue(value, xFormat),
+        .filter(
+            ({ index }) => index % tableEvery === 0 || index === x.length - 1
+        )
+        .map(({ index }) => [
+            xLabelOf(index),
             ...series.map((entry) => {
                 const y = entry.values[index];
                 return y === null ? "—" : formatValue(y, format);
@@ -97,12 +131,13 @@ const table = {
 
 const payload = JSON.stringify({
     x: x.map((value) => toX(value)),
-    xText: x.map((value) => formatValue(value, xFormat)),
+    xText: x.map((_, index) => xLabelOf(index)),
     xLabel,
     series: series.map((entry) => ({
         label: entry.label,
         color: entry.color,
-        y: entry.values.map((value) => (value === null ? null : toY(value))),
+        tone: entry.tone,
+        y: entry.values.map((value) => (usable(value) ? toY(value) : null)),
         text: entry.values.map((value) =>
             value === null ? "—" : formatValue(value, format)
         ),
@@ -111,13 +146,25 @@ const payload = JSON.stringify({
 const crossesZero = yDomain[0] < 0 && yDomain[1] > 0;
 ---
 
-<ChartFrame title={title} caption={caption} series={series} legend="line" table={table}>
+<ChartFrame
+    title={title}
+    caption={caption}
+    series={legend ? series : []}
+    legend="line"
+    table={table}
+>
     <div class="line-chart" data-line-chart={payload}>
         <p class="line-y-label">{yLabel}</p>
         <div class="line-body">
-            <div class="line-y-ticks" aria-hidden="true" style={{ height: `${height}px` }}>
+            <div
+                class="line-y-ticks"
+                aria-hidden="true"
+                style={{ height: `${height}px` }}
+            >
                 {yTicks.map((tick) => (
-                    <span style={{ bottom: pct(toY(tick)) }}>{formatTick(tick, format)}</span>
+                    <span style={{ bottom: pct(toY(tick)) }}>
+                        {formatTick(tick, format)}
+                    </span>
                 ))}
             </div>
             <div
@@ -127,40 +174,105 @@ const crossesZero = yDomain[0] < 0 && yDomain[1] > 0;
                 role="img"
                 aria-label={`${title}. Use the left and right arrow keys to read values.`}
             >
+                {bands.map((band) => (
+                    <span
+                        class="line-band"
+                        style={{
+                            left: pct(toX(band.from)),
+                            width: pct(toX(band.to) - toX(band.from)),
+                        }}
+                    >
+                        <span class="line-band-label">{band.label}</span>
+                    </span>
+                ))}
                 {yTicks.map((tick) => (
                     <span
-                        class:list={["line-grid", { "line-grid-zero": crossesZero && tick === 0 }]}
+                        class:list={[
+                            "line-grid",
+                            { "line-grid-zero": crossesZero && tick === 0 },
+                        ]}
                         style={{ bottom: pct(toY(tick)) }}
                     />
                 ))}
                 {markers.map((marker) => (
-                    <span class="line-marker" style={{ left: pct(toX(marker.x)) }}>
+                    <span
+                        class:list={[
+                            "line-marker",
+                            { "line-marker-dotted": marker.dotted },
+                        ]}
+                        style={{ left: pct(toX(marker.x)) }}
+                    >
                         <span class="line-marker-label">{marker.label}</span>
                     </span>
                 ))}
-                <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                <svg
+                    viewBox="0 0 1000 1000"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                >
                     {series.map((entry) =>
                         segments(entry.values).map((points) => (
                             <polyline
-                                class:list={[`chart-c${entry.color}`, { "line-dashed": entry.dashed }]}
+                                class:list={[
+                                    `chart-c${entry.color}`,
+                                    {
+                                        "line-dashed": entry.dashed,
+                                        "line-bold": entry.bold,
+                                    },
+                                ]}
+                                style={seriesStyle(entry)}
                                 points={points}
                             />
                         ))
                     )}
                 </svg>
+                {points &&
+                    series.map((entry) =>
+                        entry.values.map(
+                            (value, index) =>
+                                usable(value) && (
+                                    <span
+                                        class:list={[
+                                            ...markClasses(entry),
+                                            "line-mark",
+                                        ]}
+                                        style={{
+                                            ...seriesStyle(entry),
+                                            left: pct(toX(x[index])),
+                                            top: pct(100 - toY(value)),
+                                        }}
+                                        aria-hidden="true"
+                                    />
+                                )
+                        )
+                    )}
                 <span class="line-crosshair" aria-hidden="true" />
                 {series.map((entry) => (
                     <span
-                        class:list={["chart-mark", "chart-dot", `chart-c${entry.color}`, "line-point"]}
+                        class:list={[
+                            "chart-mark",
+                            "chart-dot",
+                            `chart-c${entry.color}`,
+                            "line-point",
+                        ]}
+                        style={seriesStyle(entry)}
                         aria-hidden="true"
                     />
                 ))}
                 <span class="chart-tip line-tip" aria-live="polite" />
             </div>
             <span />
-            <div class="line-x-ticks" aria-hidden="true">
-                {xTicks.map((tick) => (
-                    <span style={{ left: pct(toX(tick)) }}>{formatTick(tick, xFormat)}</span>
+            <div
+                class:list={[
+                    "line-x-ticks",
+                    { "line-x-ticks-text": xTickText },
+                ]}
+                aria-hidden="true"
+            >
+                {xTicks.map((tick, index) => (
+                    <span style={{ left: pct(toX(tick)) }}>
+                        {xTickText?.[index] ?? formatTick(tick, xFormat)}
+                    </span>
                 ))}
             </div>
             <span />
@@ -174,18 +286,27 @@ const crossesZero = yDomain[0] < 0 && yDomain[1] > 0;
         x: number[];
         xText: string[];
         xLabel: string;
-        series: { label: string; color: number; y: (number | null)[]; text: string[] }[];
+        series: {
+            label: string;
+            color: number;
+            tone?: string;
+            y: (number | null)[];
+            text: string[];
+        }[];
     }
 
     function nearest(xs: number[], target: number) {
         let best = 0;
         xs.forEach((value, index) => {
-            if (Math.abs(value - target) < Math.abs(xs[best] - target)) best = index;
+            if (Math.abs(value - target) < Math.abs(xs[best] - target))
+                best = index;
         });
         return best;
     }
 
-    for (const chart of document.querySelectorAll<HTMLElement>("[data-line-chart]")) {
+    for (const chart of document.querySelectorAll<HTMLElement>(
+        "[data-line-chart]"
+    )) {
         const data: Payload = JSON.parse(chart.dataset.lineChart!);
         const plot = chart.querySelector<HTMLElement>(".line-plot")!;
         const crosshair = plot.querySelector<HTMLElement>(".line-crosshair")!;
@@ -206,7 +327,12 @@ const crossesZero = yDomain[0] < 0 && yDomain[1] > 0;
             });
             // List series top to bottom, matching their order on the plot.
             const rows = data.series
-                .map((entry, i) => ({ entry, y: entry.y[index] ?? -Infinity, i }))
+                .map((entry, i) => ({
+                    entry,
+                    y: entry.y[index] ?? -Infinity,
+                    i,
+                }))
+                .filter(({ entry }) => entry.y[index] !== null)
                 .sort((a, b) => b.y - a.y);
             tip.replaceChildren();
             const heading = document.createElement("strong");
@@ -217,6 +343,8 @@ const crossesZero = yDomain[0] < 0 && yDomain[1] > 0;
                 line.className = "chart-tip-line";
                 const mark = document.createElement("span");
                 mark.className = `chart-swatch-line chart-c${entry.color}`;
+                if (entry.tone)
+                    mark.style.setProperty("--chart-color", entry.tone);
                 const label = document.createElement("span");
                 label.textContent = entry.label;
                 const value = document.createElement("span");
@@ -235,7 +363,9 @@ const crossesZero = yDomain[0] < 0 && yDomain[1] > 0;
 
         plot.addEventListener("pointermove", (event) => {
             const box = plot.getBoundingClientRect();
-            show(nearest(data.x, ((event.clientX - box.left) / box.width) * 100));
+            show(
+                nearest(data.x, ((event.clientX - box.left) / box.width) * 100)
+            );
         });
         plot.addEventListener("pointerleave", (event) => {
             if (event.pointerType === "mouse") hide();
@@ -245,7 +375,8 @@ const crossesZero = yDomain[0] < 0 && yDomain[1] > 0;
             const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
             if (step === undefined) return;
             event.preventDefault();
-            const start = current < 0 ? (step > 0 ? -1 : data.x.length) : current;
+            const start =
+                current < 0 ? (step > 0 ? -1 : data.x.length) : current;
             show(Math.min(Math.max(start + step, 0), data.x.length - 1));
         });
     }
@@ -254,6 +385,7 @@ const crossesZero = yDomain[0] < 0 && yDomain[1] > 0;
 <style>
     .line-chart {
         margin-top: 20px;
+        container-type: inline-size;
     }
 
     .line-y-label {
@@ -312,6 +444,25 @@ const crossesZero = yDomain[0] < 0 && yDomain[1] > 0;
         border-left: 1px dashed var(--c-muted);
     }
 
+    .line-marker-dotted {
+        border-left-style: dotted;
+    }
+
+    .line-band {
+        position: absolute;
+        inset-block: 0;
+        background: var(--c-panel);
+    }
+
+    .line-band-label {
+        position: absolute;
+        top: 4px;
+        left: 6px;
+        color: var(--c-muted);
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
     .line-marker-label {
         position: absolute;
         top: 0;
@@ -340,6 +491,10 @@ const crossesZero = yDomain[0] < 0 && yDomain[1] > 0;
 
     .line-dashed {
         stroke-dasharray: 6 4;
+    }
+
+    .line-bold {
+        stroke-width: 3.5px;
     }
 
     .line-crosshair {
@@ -385,6 +540,19 @@ const crossesZero = yDomain[0] < 0 && yDomain[1] > 0;
 
     .chart-axis-label {
         margin-top: 4px;
+    }
+
+    /* Narrow plots with text ticks (such as learning rates): slant them. */
+    @container (max-width: 520px) {
+        .line-x-ticks-text {
+            height: 46px;
+        }
+
+        .line-x-ticks-text span {
+            transform: translateX(-100%) rotate(-40deg);
+            transform-origin: right top;
+            font-size: 12px;
+        }
     }
 
     @media (max-width: 600px) {

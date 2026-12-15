@@ -10,6 +10,7 @@ import {
     formatValue,
     markClasses,
     percentOf,
+    seriesStyle,
     type ChartFormat,
     type ChartSeries,
 } from "./chart";
@@ -32,8 +33,17 @@ interface Props {
     rowHeader: string;
 }
 
-const { title, caption, series, rows, domain, ticks, format, axisLabel, rowHeader } =
-    Astro.props;
+const {
+    title,
+    caption,
+    series,
+    rows,
+    domain,
+    ticks,
+    format,
+    axisLabel,
+    rowHeader,
+} = Astro.props;
 
 const position = percentOf(domain);
 const zero = Math.min(Math.max(0, domain[0]), domain[1]);
@@ -52,31 +62,43 @@ const trackHeight = Math.max(28, series.length * 8 + 8);
 ---
 
 <ChartFrame title={title} caption={caption} series={series} table={table}>
-    <div class="chart-rows" aria-hidden="true" style={{ "--bar-track": `${trackHeight}px` }}>
+    <div
+        class="chart-rows"
+        aria-hidden="true"
+        style={{ "--bar-track": `${trackHeight}px` }}
+    >
         {rows.map((row) => (
             <div class="chart-row bar-row" tabindex="-1">
                 <span class="chart-row-label">{row.label}</span>
                 <span class="chart-track">
                     {ticks.map((tick) => (
                         <span
-                            class:list={["chart-grid", { "chart-grid-zero": tick === zero }]}
+                            class:list={[
+                                "chart-grid",
+                                { "chart-grid-zero": tick === zero },
+                            ]}
                             style={{ left: position(tick) }}
                         />
                     ))}
                     <span class="bar-group">
                         {series.map((entry) => {
                             const value = row.values[entry.key];
-                            if (value === undefined) return <span class="bar-slot" />;
-                            const [from, to] = value < zero ? [value, zero] : [zero, value];
+                            if (value === undefined)
+                                return <span class="bar-slot" />;
+                            const [from, to] =
+                                value < zero ? [value, zero] : [zero, value];
                             return (
                                 <span class="bar-slot">
                                     <span
                                         class:list={[
                                             "bar",
                                             `chart-c${entry.color}`,
-                                            value < zero ? "bar-negative" : "bar-positive",
+                                            value < zero
+                                                ? "bar-negative"
+                                                : "bar-positive",
                                         ]}
                                         style={{
+                                            ...seriesStyle(entry),
                                             left: position(from),
                                             right: `calc(100% - ${position(to)})`,
                                         }}
@@ -92,7 +114,13 @@ const trackHeight = Math.max(28, series.length * 8 + 8);
                             return (
                                 value !== undefined && (
                                     <span class="chart-tip-line">
-                                        <span class:list={markClasses({ ...entry, shape: "square" })} />
+                                        <span
+                                            class:list={markClasses({
+                                                ...entry,
+                                                shape: "square",
+                                            })}
+                                            style={seriesStyle(entry)}
+                                        />
                                         <span>{entry.label}</span>
                                         <span class="chart-tip-value">
                                             {formatValue(value, format)}

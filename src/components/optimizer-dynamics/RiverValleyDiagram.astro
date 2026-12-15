@@ -1,0 +1,287 @@
+---
+/**
+ * The river-valley schematic, redrawn in the chart tokens: a GD-like
+ * optimizer follows the river along the valley floor (consecutive gradients
+ * aligned), while Muon bounces between the hillsides (consecutive gradients
+ * opposed). Two panels side by side, stacking on narrow screens. Hovering or
+ * focusing a step shows what it illustrates.
+ */
+import "../charts/charts.css";
+
+const W = 400;
+const H = 440;
+
+/** The river's center line x(y), winding from lower left to upper right. */
+const center = (y: number) => {
+    const t = 1 - y / H;
+    return 150 + 130 * t + 28 * Math.sin(t * Math.PI * 2.2 + 0.4);
+};
+const RIVER_HALF = 34;
+
+const f = (v: number) => v.toFixed(1);
+const curve = (offset: number) =>
+    Array.from({ length: 45 }, (_, i) => {
+        const y = (i / 44) * H;
+        return `${f(center(y) + offset)},${f(y)}`;
+    });
+const contours = [-260, -190, -125, -70, 70, 125, 190, 260].map((offset) =>
+    curve(offset).join(" ")
+);
+const river = [...curve(-RIVER_HALF), ...curve(RIVER_HALF).toReversed()].join(
+    " "
+);
+
+type Point = [number, number];
+
+// GD-like: steps along the river floor, shrinking as the floor flattens.
+const gdY = [412, 362, 318, 279, 245, 215, 190];
+const gdPoints: Point[] = gdY.map((y) => [center(y), y]);
+const gdLast: Point = [center(92), 92];
+const gdDots: Point[] = [162, 140, 118].map((y) => [center(y), y]);
+
+// Muon: each step crosses the river and lands on the opposite hillside.
+const muonY = [410, 376, 304, 248, 192, 146, 90, 50];
+const muonPoints: Point[] = muonY.map((y, i) => {
+    const offset = (i % 2 === 0 ? -1 : 1) * (i === 0 ? 75 : 115);
+    return [Math.min(370, Math.max(30, center(y) + offset)), y];
+});
+
+/** A step arrow from a to b, trimmed so it starts and ends at the marks' rims. */
+function arrow([x0, y0]: Point, [x1, y1]: Point, radius: number) {
+    const length = Math.hypot(x1 - x0, y1 - y0);
+    const ux = (x1 - x0) / length;
+    const uy = (y1 - y0) / length;
+    return {
+        x1: f(x0 + ux * radius),
+        y1: f(y0 + uy * radius),
+        x2: f(x1 - ux * (radius + 3)),
+        y2: f(y1 - uy * (radius + 3)),
+    };
+}
+
+const panels = [
+    {
+        key: "gd",
+        name: "GD-like",
+        color: 1,
+        title: "Following the river",
+        note: "Gradients aligned, cos > 0",
+        points: gdPoints,
+        steps: gdPoints.slice(1).map((p, i) => arrow(gdPoints[i], p, 9)),
+        tip: "steps along the river; the gradient points the same way as the step before",
+        tail: { dots: gdDots, last: gdLast },
+    },
+    {
+        key: "muon",
+        name: "Muon",
+        color: 2,
+        title: "Bouncing between the hills",
+        note: "Gradients opposed, cos < 0",
+        points: muonPoints,
+        steps: muonPoints.slice(1).map((p, i) => arrow(muonPoints[i], p, 9)),
+        tip: "crosses the river to the opposite hillside; the gradient reverses from the step before",
+        tail: undefined,
+    },
+];
+---
+
+<figure class="chart river-valley">
+    <p class="chart-title">
+        Two ways through a river valley: following the floor or bouncing between
+        the hillsides
+    </p>
+    <div class="rv-panels">
+        {panels.map((panel) => (
+            <div class={`rv-panel chart-c${panel.color}`}>
+                <p class="rv-name">{panel.name}</p>
+                <svg
+                    viewBox={`0 0 ${W} ${H}`}
+                    role="img"
+                    aria-label={`${panel.name}: ${panel.title.toLowerCase()}. ${panel.note}.`}
+                >
+                    <defs>
+                        <marker
+                            id={`rv-arrow-${panel.key}`}
+                            viewBox="0 0 10 10"
+                            refX="5"
+                            refY="5"
+                            markerWidth="6"
+                            markerHeight="6"
+                            orient="auto"
+                        >
+                            <path
+                                class="rv-arrowhead"
+                                d="M 0 0 L 10 5 L 0 10 z"
+                            />
+                        </marker>
+                    </defs>
+                    <rect class="rv-ground" width={W} height={H} rx="8" />
+                    {contours.map((points) => (
+                        <polyline class="rv-contour" points={points} />
+                    ))}
+                    <polygon class="rv-river" points={river} />
+                    {panel.steps.map((step) => (
+                        <line
+                            class="rv-step"
+                            {...step}
+                            marker-end={`url(#rv-arrow-${panel.key})`}
+                        />
+                    ))}
+                    {panel.tail?.dots.map(([x, y]) => (
+                        <circle class="rv-tail" cx={f(x)} cy={f(y)} r="3" />
+                    ))}
+                    {panel.tail && (
+                        <circle
+                            class="rv-point"
+                            cx={f(panel.tail.last[0])}
+                            cy={f(panel.tail.last[1])}
+                            r="9"
+                        />
+                    )}
+                    {panel.points.map(([x, y], i) => (
+                        <g class="rv-hit" tabindex="0">
+                            <title>
+                                    {i === 0
+                                        ? `${panel.name}: start`
+                                        : `${panel.name}, step ${i}: ${panel.tip}`}
+                                </title>
+                            <circle
+                                cx={f(x)}
+                                cy={f(y)}
+                                r="16"
+                                class="rv-target"
+                            />
+                            <circle
+                                class="rv-point"
+                                cx={f(x)}
+                                cy={f(y)}
+                                r="9"
+                            />
+                        </g>
+                    ))}
+                </svg>
+                <p class="rv-title">{panel.title}</p>
+                <p class="rv-note">{panel.note}</p>
+            </div>
+        ))}
+    </div>
+    <figcaption>Adapted from Fig. 1 of arXiv:2606.21514.</figcaption>
+</figure>
+
+<style>
+    .river-valley {
+        --rv-ground: color-mix(
+            in srgb,
+            var(--chart-4) 9%,
+            var(--chart-surface)
+        );
+        --rv-contour: color-mix(
+            in srgb,
+            var(--chart-4) 30%,
+            var(--chart-surface)
+        );
+        --rv-river: color-mix(
+            in srgb,
+            var(--chart-1) 22%,
+            var(--chart-surface)
+        );
+    }
+
+    .rv-panels {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        margin-top: 20px;
+    }
+
+    @media (max-width: 520px) {
+        .rv-panels {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .rv-panel {
+        text-align: center;
+    }
+
+    .rv-name {
+        margin-bottom: 10px;
+        color: var(--chart-color);
+        font: 500 16px/1.4 var(--font-ui);
+    }
+
+    svg {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .rv-ground {
+        fill: var(--rv-ground);
+    }
+
+    .rv-contour {
+        fill: none;
+        stroke: var(--rv-contour);
+        stroke-width: 1.5;
+    }
+
+    .rv-river {
+        fill: var(--rv-river);
+    }
+
+    .rv-step {
+        stroke: color-mix(
+            in srgb,
+            var(--chart-color) 55%,
+            var(--chart-surface)
+        );
+        stroke-width: 2.5;
+    }
+
+    .rv-arrowhead {
+        fill: color-mix(in srgb, var(--chart-color) 55%, var(--chart-surface));
+    }
+
+    .rv-point,
+    .rv-tail {
+        fill: var(--chart-color);
+    }
+
+    .rv-point {
+        stroke: var(--rv-ground);
+        stroke-width: 2;
+        transition: r 120ms ease;
+    }
+
+    .rv-target {
+        fill: transparent;
+    }
+
+    .rv-hit {
+        outline: none;
+        cursor: default;
+    }
+
+    .rv-hit:is(:hover, :focus-visible) .rv-point {
+        r: 12;
+        stroke: var(--c-ink);
+    }
+
+    .rv-title {
+        margin-top: 12px;
+        color: var(--c-ink);
+        font: 400 15px/1.4 var(--font-ui);
+    }
+
+    .rv-note {
+        color: var(--c-muted);
+        font: 400 13px/1.4 var(--font-ui);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .rv-point {
+            transition: none;
+        }
+    }
+</style>
