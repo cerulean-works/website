@@ -1,6 +1,6 @@
 export const SITE_TITLE = "Cerulean Labs";
 export const SITE_DESCRIPTION =
-    "Cerulean Labs is an AI research organization opening the frontier of AI training to everyone.";
+    "Pretraining AI models from scratch, in the open.";
 
 /** Our public profiles, linked from the homepage hero and the footer. */
 export const PROFILES = [
