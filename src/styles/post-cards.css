@@ -8,6 +8,12 @@
     gap: var(--c-grid-gap);
 }
 
+/* In the homepage's scrolling row the same lines align across every card. */
+.card-row:has(> .post-card) {
+    grid-template-rows: auto minmax(140px, auto) auto auto;
+    row-gap: 0;
+}
+
 /* Flat panel: a tint of the canvas, square corners, no shadow. */
 .post-card {
     --avatar-ring: var(--c-panel);
@@ -86,12 +92,12 @@
         grid-auto-rows: auto;
     }
 
-    .post-card {
+    .post-cards .post-card {
         display: flex;
         flex-direction: column;
     }
 
-    .post-card-description {
+    .post-cards .post-card-description {
         margin-top: 24px;
     }
 }

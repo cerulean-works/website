@@ -106,6 +106,12 @@ a:hover {
     z-index: 30;
     background: transparent;
     color: var(--c-ink);
+    transition: translate 500ms cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+/* Reading down slides the header away; scrolling back up returns it. */
+.site-header-wrap.is-tucked:not(:has(:focus-visible)) {
+    translate: 0 -100%;
 }
 
 /* Homepage controls stay available over the sky; the brand appears below it. */
@@ -114,30 +120,31 @@ a:hover {
     inset: 0 0 auto;
     background: transparent;
     color: var(--c-on-sky);
-    transition: color 400ms ease;
+    transition:
+        color 400ms ease,
+        translate 500ms cubic-bezier(0.2, 0.6, 0.2, 1);
 }
 
 .js .site-header-wrap[data-header-mode="after-hero"].is-visible {
     color: var(--c-ink);
 }
 
-/* Mask a solid fill so its color can transition with the page canvas. */
+/* A flat fill in the page's own color, so nothing shows until text passes under. */
 .site-header-wrap::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     background-color: var(--c-paper);
-    mask-image: linear-gradient(black 30%, 75%, transparent);
     pointer-events: none;
 }
 
 .js .site-header-wrap[data-header-mode="after-hero"]::before {
-    visibility: hidden;
+    opacity: 0;
 }
 
-.js .site-header-wrap[data-header-mode="after-hero"].is-visible::before {
-    visibility: visible;
+.js .site-header-wrap[data-header-mode="after-hero"].is-grounded::before {
+    opacity: 1;
 }
 
 /* The brand eases in as the header settles instead of popping into place. */
@@ -190,13 +197,14 @@ a:hover {
     vertical-align: -0.035em;
 }
 
+/* Cropped just inside the disc, as the file's pale square would show as a hairline. */
 .logo-mark img {
     position: absolute;
-    width: 121.95%;
-    height: 119.05%;
+    width: 128%;
+    height: 125%;
     max-width: none;
-    left: -10.975%;
-    top: -9.525%;
+    left: -13.93%;
+    top: -12.38%;
 }
 
 .site-header nav {

@@ -1,111 +1,185 @@
 ---
+import { ArrowRight, ArrowUpRight } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import LogoMark from "../components/LogoMark.astro";
+import CardRow from "../components/CardRow.astro";
 import WorkCard from "../components/WorkCard.astro";
 import LatestPosts from "../components/LatestPosts.astro";
-import { CASTOR_PAPER_URL, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { WORKS } from "../data/works";
+import { PROFILES, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import "../styles/home.css";
 ---
 
 <BaseLayout
     title={SITE_TITLE}
     description={SITE_DESCRIPTION}
-    image="/images/blog_thumbnails/hero-day.webp"
+    image="/images/design/social.webp"
     bodyClass="home-page"
     headerMode="after-hero"
 >
+    <link
+        slot="head"
+        rel="preload"
+        href="/sky.json"
+        as="fetch"
+        crossorigin="anonymous"
+    />
     <main id="main-content">
         <section class="home-hero" data-home-hero aria-label="Our mission">
-            <!-- The theme is chosen before paint; CSS shows the matching sky. -->
-            <img
-                class="home-hero-image home-hero-image-day"
-                src="/images/blog_thumbnails/hero-day.webp"
-                alt=""
-                width="3000"
-                height="2000"
-                loading="eager"
-            />
-            <img
-                class="home-hero-image home-hero-image-night"
-                src="/images/blog_thumbnails/hero-night.webp"
-                alt=""
-                width="3000"
-                height="2000"
-                fetchpriority="high"
-                loading="eager"
-            />
-            <h1>
-                <span class="mission-line">
-                    <LogoMark /> Cerulean is a lab for
-                </span>
-                <span class="mission-line">breaking down barriers</span>
-                <span class="mission-line">to safe, open AI research.</span>
-            </h1>
+            <!--
+                The page opens on black, and once the canvas is ready the sky
+                settles in from top to bottom. The photographs are what the canvas
+                draws from, and only show themselves if it cannot.
+            -->
+            <div class="home-sky" aria-hidden="true">
+                <img
+                    class="home-sky-day"
+                    src="/images/blog_thumbnails/hero-day.webp"
+                    alt=""
+                    width="3000"
+                    height="2000"
+                    loading="eager"
+                    data-sky-day
+                />
+                <img
+                    class="home-sky-night"
+                    src="/images/blog_thumbnails/hero-night.webp"
+                    alt=""
+                    width="3000"
+                    height="2000"
+                    fetchpriority="high"
+                    loading="eager"
+                    data-sky-night
+                />
+                <canvas data-sky></canvas>
+            </div>
+            <noscript>
+                <style>
+                    .home-hero .home-sky > img {
+                        visibility: visible;
+                    }
+                </style>
+            </noscript>
+            <div class="home-headline" data-headline>
+                <h1>
+                    <span class="mission-line">
+                        <LogoMark /> Cerulean is an open lab
+                    </span>
+                    <span class="mission-line">
+                        pretraining efficient language
+                    </span>
+                    <span class="mission-line">models from scratch.</span>
+                </h1>
+                <nav class="home-links" aria-label="Find out more">
+                    {PROFILES.map(({ name, href }) => (
+                        <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {name}{" "}
+                            <ArrowUpRight
+                                class="inline-icon"
+                                size="1em"
+                                stroke-width={1.5}
+                                aria-hidden="true"
+                                focusable="false"
+                            />
+                        </a>
+                    ))}
+                    <a href="/blog/new-skies">
+                        Our mission{" "}
+                        <ArrowRight
+                            class="inline-icon"
+                            size="1em"
+                            stroke-width={1.5}
+                            aria-hidden="true"
+                            focusable="false"
+                        />
+                    </a>
+                </nav>
+            </div>
         </section>
 
-        <div class="home-body">
-            <section class="home-mission" aria-label="About Cerulean">
+        <div class="home-body" data-home-body>
+            <section
+                class="home-mission"
+                aria-label="About Cerulean"
+                data-mission
+            >
                 <p>
-                    We believe in science for everyone. When AI research stays
-                    behind company walls, the knowledge that could move an
-                    entire field forward becomes an advantage held by a few. The
-                    rest of us are left to repeat the work or depend on what
-                    those companies choose to share. Maintaining a free and
-                    diverse AI landscape requires labs where that knowledge is
-                    developed for the public and remains open for others to
-                    build on.
+                    Too much AI research happens behind closed doors. Sharing
+                    the experiments that failed, along with the ones that
+                    worked, lets others begin further along. Every model here is
+                    trained from the very first token, on training software we
+                    build ourselves.
                 </p>
                 <p>
-                    Cerulean is a student-led, non-profit research lab built
-                    around that conviction. We aim to show that a lab can thrive
-                    without having to turn its research into a business. We do
-                    our work in public so that what we learn becomes a starting
-                    point for others, who can take it in directions we may never
-                    have considered. Our work should make theirs possible.
-                </p>
-                <p>
-                    We at Cerulean hope to create a world where human curiosity
-                    is knowledge's only boundary. In that world,{" "}
+                    Small models come first, cheap to run and easy to tune.
+                    Built in Taiwan, they are meant to show that a country not
+                    leading the AI race can still have a say in how this
+                    technology develops. When every country does,{" "}
                     <i>the sky's the limit</i>.
                 </p>
             </section>
 
-            <section
-                class="home-work container"
-                id="work"
-                aria-labelledby="work-heading"
-            >
-                <h2 class="editorial-heading" id="work-heading">
-                    Our work
-                </h2>
-                <WorkCard
-                    title="Flock"
-                    description="An all in one system for model development"
-                    image="/images/blog_thumbnails/flock.webp"
-                    imageAlt="Seagulls flying together across a blue sky with white clouds"
-                    imageWidth={1600}
-                    imageHeight={1600}
-                />
-                <WorkCard
-                    title="Fellowship"
-                    description="Our approach to training the next generation of researchers"
-                    image="/images/blog_thumbnails/fellowship.webp"
-                    href="/blog/fellowship"
-                    imageAlt="A dandelion seed head on its stem against a clear blue sky"
-                    imageWidth={1600}
-                    imageHeight={1600}
-                />
-                <WorkCard
-                    title="Castor"
-                    description="Evaluating language model safety from pretraining"
-                    image="/images/blog_thumbnails/castor.webp"
-                    href={CASTOR_PAPER_URL}
-                    imageAlt="A white radio telescope dish pointed at a blue sky"
-                    imageWidth={1600}
-                    imageHeight={1600}
-                />
-            </section>
+            <CardRow id="work" title="Our work">
+                {WORKS.map(({ post, ...work }) => (
+                    <WorkCard {...work} trail={post} />
+                ))}
+            </CardRow>
             <LatestPosts />
         </div>
     </main>
 </BaseLayout>
+
+<script>
+    import { settle } from "../lib/settle";
+    import type { SkyPost } from "../lib/sky-text";
+
+    const sky = document.querySelector<HTMLCanvasElement>("[data-sky]");
+    const hero = document.querySelector<HTMLElement>("[data-home-hero]");
+    const body = document.querySelector<HTMLElement>("[data-home-body]");
+    let words: Promise<SkyPost[]> | undefined;
+    const getPosts = () =>
+        (words ??= fetch("/sky.json").then((response) => response.json()));
+
+    if (sky && hero && body) {
+        // Without WebGL or the words, the photograph takes the sky's place.
+        const showPhotograph = () => {
+            hero.setAttribute("data-photograph", "");
+        };
+        if (matchMedia("(forced-colors: active)").matches) showPhotograph();
+        else
+            import("../lib/sky")
+                .then(({ openSky }) => openSky(sky, hero, body, getPosts))
+                .catch((error) => {
+                    console.warn("The sky stayed still.", error);
+                    showPhotograph();
+                });
+    }
+
+    if (matchMedia("(hover: hover)").matches) {
+        import("../lib/sky/trail").then(({ openTrail }) =>
+            document
+                .querySelectorAll<HTMLImageElement>("[data-trail]")
+                .forEach((image) => openTrail(image, getPosts))
+        );
+    }
+
+    // Light passes over each paragraph once, as it is reached.
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const reach = new IntersectionObserver(
+        (entries) =>
+            entries.forEach(({ target, isIntersecting }) => {
+                if (!isIntersecting) return;
+                if (!still.matches) settle(target as HTMLElement);
+                target.setAttribute("data-reached", "");
+                reach.unobserve(target);
+            }),
+        { rootMargin: "0px 0px -14% 0px" }
+    );
+    document
+        .querySelectorAll("[data-mission] > p")
+        .forEach((paragraph) => reach.observe(paragraph));
+</script>

@@ -1,5 +1,6 @@
 ---
 import { ArrowUpRight } from "@lucide/astro";
+import { PROFILES } from "../consts";
 ---
 
 <footer class="site-footer" id="contact">
@@ -11,34 +12,18 @@ import { ArrowUpRight } from "@lucide/astro";
             </a>
         </div>
         <nav class="footer-socials" aria-label="Social links">
-            <a
-                href="https://github.com/cerulean-works/"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                GitHub{" "}
-                <ArrowUpRight
-                    class="inline-icon"
-                    size="1em"
-                    stroke-width={1.5}
-                    aria-hidden="true"
-                    focusable="false"
-                />
-            </a>
-            <a
-                href="https://huggingface.co/cerulean-works"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                Hugging Face{" "}
-                <ArrowUpRight
-                    class="inline-icon"
-                    size="1em"
-                    stroke-width={1.5}
-                    aria-hidden="true"
-                    focusable="false"
-                />
-            </a>
+            {PROFILES.map(({ name, href }) => (
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                    {name}{" "}
+                    <ArrowUpRight
+                        class="inline-icon"
+                        size="1em"
+                        stroke-width={1.5}
+                        aria-hidden="true"
+                        focusable="false"
+                    />
+                </a>
+            ))}
         </nav>
     </div>
     <div class="footer-legal container">

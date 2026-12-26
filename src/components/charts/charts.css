@@ -1,7 +1,7 @@
 /*
  * Blog charts. The five hues pass the dataviz palette checks against each
  * surface for every pair, not only neighbors, so scatter plots and crossing
- * lines can use all five: Daylight on #fcfbf6, Evening on #10254b.
+ * lines can use all five: Daylight on #f4f2e9, Evening on #10254b.
  */
 .chart {
     --chart-1: #2351de;

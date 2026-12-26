@@ -66,8 +66,16 @@ const {
         );
         let framePending = false;
         const syncHeader = () => {
-            const visible = hero.getBoundingClientRect().bottom <= 0;
+            const { bottom } = hero.getBoundingClientRect();
+            // By now the sky behind the header has mostly become the page.
+            const visible = bottom <= innerHeight * 0.3;
             header.classList.toggle("is-visible", visible);
+            // The sky under the header is wholly the page's color from here.
+            header.classList.toggle(
+                "is-grounded",
+                bottom <= header.offsetHeight
+            );
+            header.classList.toggle("is-past-hero", bottom <= 0);
             revealedLinks.forEach((link) => {
                 link.inert = !visible;
                 link.setAttribute("aria-hidden", String(!visible));
@@ -89,6 +97,25 @@ const {
         syncHeader();
     } else if (header) {
         // A missing hero must not leave the site's navigation inaccessible.
-        header.classList.add("is-visible");
+        header.classList.add("is-visible", "is-grounded");
     }
+
+    // The header leaves while reading down and returns on the way back up.
+    const wrap = document.querySelector<HTMLElement>(".site-header-wrap")!;
+    let from = scrollY;
+    addEventListener(
+        "scroll",
+        () => {
+            // Rubber-band overscroll is not a change of direction.
+            const end = document.documentElement.scrollHeight - innerHeight;
+            const at = Math.min(Math.max(scrollY, 0), end);
+            if (Math.abs(at - from) < 6 && at > 0) return;
+            wrap.classList.toggle(
+                "is-tucked",
+                at > from && at > wrap.offsetHeight
+            );
+            from = at;
+        },
+        { passive: true }
+    );
 </script>

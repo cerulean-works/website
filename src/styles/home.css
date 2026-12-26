@@ -1,6 +1,6 @@
 /*
  * The sky is pinned to the viewport and the page scrolls over it, so rubber-band
- * overscroll past the top reveals more of the same photo instead of an edge.
+ * overscroll past the top reveals more of the same sky instead of an edge.
  * Below the hero, the root color matches the footer for bottom overscroll.
  */
 :root:has(.home-page) {
@@ -18,22 +18,29 @@
     align-items: flex-start;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: 116px 5.2% 100px;
+    padding: 116px max(var(--c-gutter), (100vw - var(--c-page-max)) / 2) 100px;
     color: var(--c-on-sky);
 }
 
-.home-hero-image,
-.home-hero::before {
+.home-sky {
     position: fixed;
+    z-index: -1;
     inset: 0 0 auto;
-    width: 100%;
     height: 100vh;
     height: 100lvh;
+    background: #000;
     pointer-events: none;
 }
 
-.home-hero-image {
-    z-index: -2;
+.home-sky > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.home-sky > img {
+    visibility: hidden;
     object-fit: cover;
     object-position: var(--hero-position);
 }
@@ -42,25 +49,33 @@
  * Daylight shows the cirrus sky; Evening fades the aurora in over it, so the
  * theme toggle crossfades the hero instead of cutting between photographs.
  */
-.home-hero-image-night {
+.home-sky .home-sky-night {
     opacity: 0;
     object-position: var(--hero-night-position, var(--hero-position));
     transition: opacity 600ms ease;
 }
 
-.dark-theme .home-hero-image-night {
+.dark-theme .home-sky .home-sky-night {
     opacity: 1;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .home-hero-image-night {
-        transition: none;
-    }
+.home-hero[data-photograph] .home-sky > img {
+    visibility: visible;
 }
 
-.home-hero::before {
+.home-sky canvas {
+    visibility: hidden;
+}
+
+.home-sky canvas[data-ready] {
+    visibility: inherit;
+}
+
+/* A light tint keeps the headline and navigation clear of the photograph. */
+.home-hero[data-photograph] .home-sky::after {
     content: "";
-    z-index: -1;
+    position: absolute;
+    inset: 0;
     background: linear-gradient(
         180deg,
         color-mix(in srgb, var(--c-deep) 16%, transparent),
@@ -68,9 +83,14 @@
     );
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .home-sky .home-sky-night {
+        transition: none;
+    }
+}
+
 /* Once the hero has scrolled away, bottom overscroll shows the footer color. */
-:root:has(.site-header-wrap.is-visible) .home-hero-image,
-:root:has(.site-header-wrap.is-visible) .home-hero::before {
+:root:has(.site-header-wrap.is-past-hero) .home-sky {
     visibility: hidden;
 }
 
@@ -88,15 +108,98 @@
     display: block;
 }
 
-.home-hero .logo-mark {
+.home-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin-top: 22px;
+    font-size: 18px;
+}
+
+.home-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+}
+
+.home-links :focus-visible {
+    outline-color: var(--c-on-sky);
+    outline-offset: 2px;
+}
+
+.home-hero h1 .logo-mark {
     width: 0.84em;
     height: 0.84em;
+}
+
+/*
+ * The page opens on black. The sky then settles in from top to bottom while a
+ * soft light passes across each line of the headline, and leaves it lit.
+ * The headline never waits for the sky.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    .mission-line,
+    .home-links {
+        width: fit-content;
+        /* Room for descenders, which the mask would otherwise cut. */
+        padding-block: 0.12em;
+        margin-bottom: -0.24em;
+        mask: linear-gradient(
+                100deg,
+                black 36%,
+                rgb(0 0 0 / 0.72) 43%,
+                rgb(0 0 0 / 0.22) 54%,
+                transparent 64%
+            )
+            100% 0 / 300% 100% no-repeat;
+        animation: light 1900ms calc(80ms + 260ms * var(--line, 0))
+            cubic-bezier(0.22, 0.4, 0.25, 1) forwards;
+    }
+
+    .home-links {
+        /* Room for focus rings inside the mask. */
+        padding: 6px;
+        margin: 22px -6px 0;
+    }
+
+    .mission-line:first-child {
+        margin-top: -0.12em;
+    }
+
+    .home-page .site-header {
+        animation: fade 1200ms 150ms ease backwards;
+    }
+
+    .mission-line:nth-child(2) {
+        --line: 1;
+    }
+
+    .mission-line:nth-child(3) {
+        --line: 2;
+    }
+
+    .home-links {
+        --line: 3;
+    }
+}
+
+@keyframes light {
+    to {
+        mask-position: 0 0;
+    }
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
 }
 
 .home-mission {
     max-width: calc(var(--c-reading-max) + 80px);
     margin-inline: auto;
-    padding: 88px 40px 64px;
+    padding: 20px 40px 96px;
     font: 400 var(--c-body-size) / var(--c-body-leading) var(--font-editorial);
     letter-spacing: -0.1px;
 }
@@ -105,18 +208,26 @@
     margin-top: 32px;
 }
 
-.home-work {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--c-grid-gap);
-    padding-block: 32px 100px;
+@media (prefers-reduced-motion: no-preference) {
+    .js .home-mission p:not([data-reached]) {
+        opacity: 0;
+    }
+
+    /* Words arrive in the sky's blue and cool into ink. */
+    .settling-word {
+        animation: word-light 1500ms cubic-bezier(0.3, 0.1, 0.3, 1) backwards;
+    }
 }
 
-.home-work > h2 {
-    grid-column: 1 / -1;
-    font-size: clamp(32px, 3.4vw, 42px);
-    letter-spacing: -0.8px;
-    margin-bottom: 9px;
+@keyframes word-light {
+    from {
+        opacity: 0;
+        color: var(--c-link);
+    }
+
+    45% {
+        color: var(--c-link);
+    }
 }
 
 @media (max-width: 800px) {
@@ -125,11 +236,7 @@
     }
 
     .home-mission {
-        padding: 100px 48px 46px;
-    }
-
-    .home-work {
-        padding-block: 24px 72px;
+        padding: 20px 48px 72px;
     }
 }
 
@@ -137,7 +244,7 @@
     .home-hero {
         --hero-position: 40% center;
         --hero-night-position: 55% center;
-        padding: 104px 22px 90px;
+        padding-block: 104px 90px;
     }
 
     .home-hero h1 {
@@ -146,22 +253,18 @@
         letter-spacing: -0.025em;
     }
 
+    .home-links {
+        gap: 0 14px;
+        margin-top: 7px;
+        font-size: 15px;
+    }
+
     .home-mission {
-        padding: 90px var(--c-gutter) 38px;
+        padding: 16px var(--c-gutter) 64px;
     }
 
     .home-mission p + p {
         margin-top: 29px;
-    }
-
-    .home-work {
-        grid-template-columns: 1fr;
-        gap: 43px;
-        padding-block: 24px 65px;
-    }
-
-    .home-work > h2 {
-        margin-bottom: -12px;
     }
 }
 
@@ -177,35 +280,7 @@
         background: Canvas;
     }
 
-    .home-hero-image,
-    .home-hero::before {
+    .home-sky {
         display: none;
-    }
-}
-
-.home-blogs {
-    padding-bottom: var(--c-section-space);
-}
-
-.home-blogs-heading {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 24px;
-    margin-bottom: 36px;
-}
-
-.home-blogs-heading h2 {
-    font-size: clamp(32px, 3.4vw, 42px);
-}
-
-.home-blogs-heading > a {
-    flex: none;
-    padding-block: 12px;
-}
-
-@media (max-width: 600px) {
-    .home-blogs-heading {
-        margin-bottom: 24px;
     }
 }
