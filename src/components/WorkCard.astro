@@ -77,6 +77,20 @@ const external = href?.startsWith("http")
         text-decoration: none;
     }
 
+    /* Drawn over the photograph, which would hide an outline inside the card. */
+    .work-card-content:focus-visible {
+        position: relative;
+        outline: none;
+    }
+
+    .work-card-content:focus-visible::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 2px solid var(--c-focus);
+        pointer-events: none;
+    }
+
     .work-card-artwork {
         position: relative;
         overflow: hidden;

@@ -48,6 +48,11 @@ export async function openSky(
 ) {
     const renderer = createRenderer(canvas);
     if (!renderer) throw new Error("WebGL 2 is unavailable");
+    const showPhotograph = () => {
+        canvas.removeAttribute("data-ready");
+        hero.setAttribute("data-photograph", "");
+    };
+    canvas.addEventListener("webglcontextlost", showPhotograph);
     const posts = await getPosts();
     const count = posts.flatMap((post) => post.sentences).length;
     if (!count) throw new Error("There are no words");
@@ -196,19 +201,24 @@ export async function openSky(
     const observer = new ResizeObserver(([entry]) => {
         const next = measure(entry!);
         if (next.width === size.width && next.height === size.height) return;
-        const opens = !size.width;
         size = next;
         clearTimeout(resizing);
         resizing = window.setTimeout(
             async () => {
-                await layOut();
-                if (opens) {
+                try {
+                    await layOut();
+                } catch (error) {
+                    console.warn("The sky stayed still.", error);
+                    showPhotograph();
+                    return;
+                }
+                if (!canvas.hasAttribute("data-ready")) {
                     before = performance.now();
                     canvas.setAttribute("data-ready", "");
                 }
                 request();
             },
-            opens ? 0 : 120
+            canvas.hasAttribute("data-ready") ? 120 : 0
         );
     });
     try {
@@ -242,9 +252,5 @@ export async function openSky(
     }).observe(hero);
     new MutationObserver(request).observe(document.documentElement, {
         attributeFilter: ["class"],
-    });
-    canvas.addEventListener("webglcontextlost", () => {
-        canvas.removeAttribute("data-ready");
-        hero.setAttribute("data-photograph", "");
     });
 }

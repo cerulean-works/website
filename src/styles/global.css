@@ -379,6 +379,9 @@ a:hover {
 }
 
 .author-avatars {
+    /* The first author lies on top, and a card's link stays clickable below. */
+    isolation: isolate;
+    pointer-events: none;
     display: flex;
     flex: none;
     /* Centre the 20px faces on the first 21px line of names. */
@@ -399,7 +402,7 @@ a:hover {
 }
 
 .author-avatar + .author-avatar {
-    margin-left: -5px;
+    margin-left: -3px;
 }
 
 .author-initials {

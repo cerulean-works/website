@@ -174,12 +174,14 @@ import "../styles/home.css";
             entries.forEach(({ target, isIntersecting }) => {
                 if (!isIntersecting) return;
                 if (!still.matches) settle(target as HTMLElement);
-                target.setAttribute("data-reached", "");
+                target.removeAttribute("data-waiting");
                 reach.unobserve(target);
             }),
         { rootMargin: "0px 0px -14% 0px" }
     );
-    document
-        .querySelectorAll("[data-mission] > p")
-        .forEach((paragraph) => reach.observe(paragraph));
+    document.querySelectorAll("[data-mission] > p").forEach((paragraph) => {
+        // Hidden from here only, so the text shows if this script never runs.
+        paragraph.setAttribute("data-waiting", "");
+        reach.observe(paragraph);
+    });
 </script>

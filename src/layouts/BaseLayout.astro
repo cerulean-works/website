@@ -67,8 +67,13 @@ const {
         let framePending = false;
         const syncHeader = () => {
             const { bottom } = hero.getBoundingClientRect();
-            // By now the sky behind the header has mostly become the page.
-            const visible = bottom <= innerHeight * 0.3;
+            // By a fifth of the screen the sky behind the header is light enough
+            // for ink. A photograph never turns, so there the page must arrive.
+            const visible =
+                bottom <=
+                (hero.hasAttribute("data-photograph")
+                    ? header.offsetHeight
+                    : Math.max(header.offsetHeight, innerHeight * 0.2));
             header.classList.toggle("is-visible", visible);
             // The sky under the header is wholly the page's color from here.
             header.classList.toggle(

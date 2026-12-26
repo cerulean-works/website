@@ -18,7 +18,7 @@
     align-items: flex-start;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: 116px max(var(--c-gutter), (100vw - var(--c-page-max)) / 2) 100px;
+    padding: 116px max(var(--c-gutter), (100% - var(--c-page-max)) / 2) 100px;
     color: var(--c-on-sky);
 }
 
@@ -60,7 +60,7 @@
 }
 
 .home-hero[data-photograph] .home-sky > img {
-    visibility: visible;
+    visibility: inherit;
 }
 
 .home-sky canvas {
@@ -208,8 +208,8 @@
     margin-top: 32px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .js .home-mission p:not([data-reached]) {
+@media screen and (prefers-reduced-motion: no-preference) {
+    .home-mission p[data-waiting] {
         opacity: 0;
     }
 

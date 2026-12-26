@@ -82,6 +82,9 @@ export async function cutType(
     });
     atlas.width = Math.max(...sizes.map(({ cell }) => cell)) * COLUMNS;
     atlas.height = top;
+    // Opaque, or the upload would divide faint edges by their alpha and fatten them.
+    draw.fillStyle = "black";
+    draw.fillRect(0, 0, atlas.width, atlas.height);
     draw.globalCompositeOperation = "lighter";
     for (const size of sizes) {
         for (const { weight, channel } of WEIGHTS) {

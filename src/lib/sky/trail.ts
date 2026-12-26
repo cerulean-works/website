@@ -11,6 +11,8 @@ const COLUMN = 5;
 /** Radius of the pointer's touch, in CSS pixels. */
 const REACH = 58;
 const HEAL_SECONDS = 1.1;
+/** The type stays half see-through, so the photograph is never interrupted. */
+const STRENGTH = 0.5;
 const FAMILY = '"Host Grotesk", Arial, sans-serif';
 
 export function openTrail(
@@ -77,9 +79,11 @@ export function openTrail(
         const press = type.getContext("2d")!;
         press.scale(ratio, ratio);
         // A deeper shade of the photograph lies behind its letters.
-        press.filter = "brightness(0.5) saturate(1.15)";
         press.drawImage(sample, 0, 0, mask.width * COLUMN, mask.height * ROW);
-        press.filter = "none";
+        press.globalCompositeOperation = "multiply";
+        press.fillStyle = "rgb(112 124 150)";
+        press.fillRect(0, 0, width, height);
+        press.globalCompositeOperation = "source-over";
         press.textBaseline = "alphabetic";
         let at = 0;
         for (let row = 0; row < mask.height; row++) {
@@ -132,7 +136,8 @@ export function openTrail(
             if (!warmth[i]) continue;
             // A little unevenness, so the edge is not a drawn circle.
             const alpha = (warmth[i]! - grain[i]! * 0.25) / 0.75;
-            shown.data[i * 4 + 3] = 255 * Math.min(1, Math.max(0, alpha));
+            shown.data[i * 4 + 3] =
+                255 * STRENGTH * Math.min(1, Math.max(0, alpha));
             warmth[i] = Math.max(0, warmth[i]! - delta / HEAL_SECONDS);
             warm = true;
         }

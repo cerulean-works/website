@@ -49,8 +49,9 @@ const { id, title } = Astro.props;
         const sync = () => {
             const end = row.scrollWidth - row.clientWidth;
             controls.hidden = end < 2;
-            back!.disabled = row.scrollLeft < 2;
-            on!.disabled = row.scrollLeft > end - 2;
+            // Not `disabled`, which would drop keyboard focus at the end of the row.
+            back!.ariaDisabled = String(row.scrollLeft < 2);
+            on!.ariaDisabled = String(row.scrollLeft > end - 2);
         };
         const step = (direction: number) => {
             const [first, second] = row.children;
@@ -60,7 +61,9 @@ const { id, title } = Astro.props;
                     direction *
                     (second.getBoundingClientRect().left -
                         first.getBoundingClientRect().left),
-                behavior: "smooth",
+                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ? "auto"
+                    : "smooth",
             });
         };
         back!.addEventListener("click", () => step(-1));
@@ -115,7 +118,7 @@ const { id, title } = Astro.props;
         background: color-mix(in srgb, currentColor 8%, transparent);
     }
 
-    .card-row-controls button:disabled {
+    .card-row-controls button[aria-disabled="true"] {
         background: transparent;
         opacity: 0.3;
         cursor: default;
@@ -126,7 +129,7 @@ const { id, title } = Astro.props;
      * margins outside those edges are where they fade.
      */
     .card-row {
-        --row-inset: max(var(--c-gutter), (100vw - var(--c-page-max)) / 2);
+        --row-inset: max(var(--c-gutter), (100% - var(--c-page-max)) / 2);
         --row-shown: 3;
         --row-fade:
             transparent, rgb(0 0 0 / 0.08) calc(var(--row-inset) * 0.25),
@@ -136,10 +139,7 @@ const { id, title } = Astro.props;
         display: grid;
         grid-auto-flow: column;
         grid-auto-columns: calc(
-            (
-                    100vw - 2 * var(--row-inset) - (var(--row-shown) - 1) *
-                        var(--c-grid-gap)
-                ) /
+            (100% - (var(--row-shown) - 1) * var(--c-grid-gap)) /
                 var(--row-shown)
         );
         gap: var(--c-grid-gap);
