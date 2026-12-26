@@ -43,10 +43,11 @@ if (hasEtAl && !faces.some((face) => face.mark)) {
 <span class:list={["post-authors", { "post-authors-with-avatars": avatars }]}>
     {avatars && (
         <span class="author-avatars" aria-hidden="true">
-            {faces.map(({ author, src, mark }) =>
+            {faces.map(({ author, src, mark }, index) =>
                 src ? (
                     <img
                         class="author-avatar"
+                        style={{ zIndex: faces.length - index }}
                         src={src}
                         alt=""
                         width="20"
@@ -55,11 +56,17 @@ if (hasEtAl && !faces.some((face) => face.mark)) {
                         decoding="async"
                     />
                 ) : mark ? (
-                    <span class="author-avatar">
+                    <span
+                        class="author-avatar"
+                        style={{ zIndex: faces.length - index }}
+                    >
                         <LogoMark />
                     </span>
                 ) : (
-                    <span class="author-avatar author-initials">
+                    <span
+                        class="author-avatar author-initials"
+                        style={{ zIndex: faces.length - index }}
+                    >
                         {getAuthorInitials(author)}
                     </span>
                 )

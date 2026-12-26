@@ -4,23 +4,25 @@ import { ArrowUpRight } from "@lucide/astro";
 interface Props {
     title: string;
     description?: string;
-    image: string;
-    imageAlt: string;
+    /** Without a photograph the card shows an empty panel. */
+    image?: string;
+    imageAlt?: string;
     imageWidth?: number;
     imageHeight?: number;
     href?: string;
-    imagePosition?: string;
+    /** Id of the post whose words the photograph turns into under the pointer. */
+    trail?: string;
 }
 
 const {
     title,
     description,
     image,
-    imageAlt,
-    imageWidth = 1000,
-    imageHeight = 1000,
+    imageAlt = "",
+    imageWidth = 1600,
+    imageHeight = 1600,
     href,
-    imagePosition = "center",
+    trail,
 } = Astro.props;
 const Wrapper = href ? "a" : "div";
 // External links open in a new tab, matching the footer.
@@ -31,16 +33,19 @@ const external = href?.startsWith("http")
 
 <article class="work-card">
     <Wrapper class="work-card-content" href={href} {...external}>
-        <img
-            class="artwork-square"
-            src={image}
-            alt={imageAlt}
-            width={imageWidth}
-            height={imageHeight}
-            loading="lazy"
-            decoding="async"
-            style={{ objectPosition: imagePosition }}
-        />
+        <div class:list={["work-card-artwork", { "is-blank": !image }]}>
+            {image && (
+                <img
+                    src={image}
+                    alt={imageAlt}
+                    width={imageWidth}
+                    height={imageHeight}
+                    loading="lazy"
+                    decoding="async"
+                    data-trail={trail}
+                />
+            )}
+        </div>
         <h3>
             {title}
             {href && (
@@ -66,6 +71,48 @@ const external = href?.startsWith("http")
 
     .work-card-content {
         display: block;
+    }
+
+    .work-card-content:hover {
+        text-decoration: none;
+    }
+
+    /* Drawn over the photograph, which would hide an outline inside the card. */
+    .work-card-content:focus-visible {
+        position: relative;
+        outline: none;
+    }
+
+    .work-card-content:focus-visible::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 2px solid var(--c-focus);
+        pointer-events: none;
+    }
+
+    .work-card-artwork {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 1;
+        background: var(--c-deep);
+    }
+
+    .work-card-artwork.is-blank {
+        background: var(--c-panel-hover);
+    }
+
+    .work-card-artwork img,
+    .work-card-artwork :global(canvas) {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .work-card-artwork :global(canvas) {
+        pointer-events: none;
     }
 
     .work-card h3 {

@@ -1,0 +1,190 @@
+---
+import { ArrowLeft, ArrowRight } from "@lucide/astro";
+
+interface Props {
+    id: string;
+    title: string;
+}
+
+/** A titled row of cards that scrolls sideways and fades out at the screen's edges. */
+const { id, title } = Astro.props;
+---
+
+<section class="card-row-section" id={id} aria-labelledby={`${id}-heading`}>
+    <header class="card-row-heading container">
+        <h2 class="editorial-heading" id={`${id}-heading`}>
+            {title}
+        </h2>
+        <slot name="link" />
+        <div class="card-row-controls" hidden>
+            <button type="button" aria-label="Previous">
+                <ArrowLeft
+                    size={20}
+                    stroke-width={1.5}
+                    aria-hidden="true"
+                    focusable="false"
+                />
+            </button>
+            <button type="button" aria-label="Next">
+                <ArrowRight
+                    size={20}
+                    stroke-width={1.5}
+                    aria-hidden="true"
+                    focusable="false"
+                />
+            </button>
+        </div>
+    </header>
+    <div class="card-row">
+        <slot />
+    </div>
+</section>
+
+<script>
+    document.querySelectorAll(".card-row-section").forEach((section) => {
+        const row = section.querySelector<HTMLElement>(".card-row")!;
+        const controls =
+            section.querySelector<HTMLElement>(".card-row-controls")!;
+        const [back, on] = controls.querySelectorAll("button");
+        const sync = () => {
+            const end = row.scrollWidth - row.clientWidth;
+            controls.hidden = end < 2;
+            // Not `disabled`, which would drop keyboard focus at the end of the row.
+            back!.ariaDisabled = String(row.scrollLeft < 2);
+            on!.ariaDisabled = String(row.scrollLeft > end - 2);
+        };
+        const step = (direction: number) => {
+            const [first, second] = row.children;
+            if (!first || !second) return;
+            row.scrollBy({
+                left:
+                    direction *
+                    (second.getBoundingClientRect().left -
+                        first.getBoundingClientRect().left),
+                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ? "auto"
+                    : "smooth",
+            });
+        };
+        back!.addEventListener("click", () => step(-1));
+        on!.addEventListener("click", () => step(1));
+        row.addEventListener("scroll", sync, { passive: true });
+        new ResizeObserver(sync).observe(row);
+    });
+</script>
+
+<style>
+    .card-row-section {
+        padding-bottom: var(--c-section-space);
+    }
+
+    .card-row-heading {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 23px;
+    }
+
+    .card-row-heading h2 {
+        margin-right: auto;
+        font-size: clamp(32px, 3.4vw, 42px);
+        letter-spacing: -0.8px;
+    }
+
+    .card-row-controls {
+        display: flex;
+        gap: 4px;
+        margin-right: -12px;
+    }
+
+    .card-row-controls[hidden] {
+        display: none;
+    }
+
+    .card-row-controls button {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .card-row-controls button:hover {
+        background: color-mix(in srgb, currentColor 8%, transparent);
+    }
+
+    .card-row-controls button[aria-disabled="true"] {
+        background: transparent;
+        opacity: 0.3;
+        cursor: default;
+    }
+
+    /*
+     * Cards rest on the page's edges and run off both sides of the screen. The
+     * margins outside those edges are where they fade.
+     */
+    .card-row {
+        --row-inset: max(var(--c-gutter), (100% - var(--c-page-max)) / 2);
+        --row-shown: 3;
+        --row-fade:
+            transparent, rgb(0 0 0 / 0.08) calc(var(--row-inset) * 0.25),
+            rgb(0 0 0 / 0.38) calc(var(--row-inset) * 0.55),
+            rgb(0 0 0 / 0.8) calc(var(--row-inset) * 0.82),
+            black var(--row-inset);
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: calc(
+            (100% - (var(--row-shown) - 1) * var(--c-grid-gap)) /
+                var(--row-shown)
+        );
+        gap: var(--c-grid-gap);
+        padding: 0 var(--row-inset);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-padding-inline: var(--row-inset);
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        mask-image:
+            linear-gradient(to right, var(--row-fade)),
+            linear-gradient(to left, var(--row-fade));
+        mask-composite: intersect;
+    }
+
+    .card-row > :global(*) {
+        min-width: 0;
+        scroll-snap-align: start;
+    }
+
+    /* The scroller clips, so focus rings sit inside the card. */
+    .card-row :global(:focus-visible),
+    .card-row > :global(:has(.post-card-link:focus-visible)) {
+        outline-offset: -2px;
+    }
+
+    @media (max-width: 1000px) {
+        .card-row {
+            --row-shown: 2;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .card-row-heading {
+            margin-bottom: 16px;
+        }
+
+        .card-row {
+            grid-auto-columns: 78vw;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .card-row {
+            mask: none;
+        }
+    }
+</style>
