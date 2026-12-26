@@ -11,8 +11,8 @@ const COLUMN = 5;
 /** Radius of the pointer's touch, in CSS pixels. */
 const REACH = 58;
 const HEAL_SECONDS = 1.1;
-/** The type stays half see-through, so the photograph is never interrupted. */
-const STRENGTH = 0.5;
+/** The type stays mostly see-through, so the photograph is never interrupted. */
+const STRENGTH = 0.28;
 const FAMILY = '"Host Grotesk", Arial, sans-serif';
 
 export function openTrail(

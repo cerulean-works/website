@@ -167,17 +167,30 @@ import "../styles/home.css";
         );
     }
 
-    // Light passes over each paragraph once, as it is reached.
+    // The headline is lit on arrival only, never on the way back up to it.
+    if (hero)
+        new IntersectionObserver(([entry]) => {
+            if (entry!.isIntersecting) return;
+            hero.getAnimations({ subtree: true }).forEach((light) =>
+                light.finish()
+            );
+        }).observe(hero);
+
+    // Light passes over each paragraph once, as it is reached from above.
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const reach = new IntersectionObserver(
         (entries) =>
-            entries.forEach(({ target, isIntersecting }) => {
-                if (!isIntersecting) return;
-                if (!still.matches) settle(target as HTMLElement);
-                target.removeAttribute("data-waiting");
-                reach.unobserve(target);
-            }),
-        { rootMargin: "0px 0px -14% 0px" }
+            entries.forEach(
+                ({ target, isIntersecting, boundingClientRect }) => {
+                    if (!isIntersecting) return;
+                    if (!still.matches && boundingClientRect.bottom > 0)
+                        settle(target as HTMLElement);
+                    target.removeAttribute("data-waiting");
+                    reach.unobserve(target);
+                }
+            ),
+        // Everything above the screen counts as reached, as after a refresh.
+        { rootMargin: "1000000px 0px -14% 0px" }
     );
     document.querySelectorAll("[data-mission] > p").forEach((paragraph) => {
         // Hidden from here only, so the text shows if this script never runs.

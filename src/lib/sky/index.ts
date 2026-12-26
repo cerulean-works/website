@@ -248,6 +248,8 @@ export async function openSky(
     still.addEventListener("change", request);
     new IntersectionObserver(([entry]) => {
         visible = entry!.isIntersecting;
+        // The sky opens on arrival only, never on the way back up to it.
+        if (!visible) opening = 1;
         request();
     }).observe(hero);
     new MutationObserver(request).observe(document.documentElement, {
