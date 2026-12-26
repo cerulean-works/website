@@ -133,6 +133,22 @@
     height: 0.84em;
 }
 
+.home-headline {
+    --mission-indent: 0px;
+}
+
+@media (min-width: 601px) {
+    .home-headline {
+        /* The dot plus the space after it, at the h1 font size. */
+        --mission-indent: calc(1.124 * clamp(30px, 4.1vw, 49px));
+    }
+
+    .mission-line + .mission-line,
+    .home-links {
+        margin-left: var(--mission-indent);
+    }
+}
+
 /*
  * The page opens on black. The sky then settles in from top to bottom while a
  * soft light passes across each line of the headline, and leaves it lit.
@@ -161,6 +177,7 @@
         /* Room for focus rings inside the mask. */
         padding: 6px;
         margin: 22px -6px 0;
+        margin-left: calc(var(--mission-indent) - 6px);
     }
 
     .mission-line:first-child {
